@@ -1,6 +1,8 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
+import { ease, Reveal, SplitHeading } from "@/components/motion";
 import {
   Button,
   Field,
@@ -64,11 +66,20 @@ export function EnquiryForm({
   return (
     <div className="mt-10 flex flex-col gap-12 lg:flex-row lg:items-start lg:gap-[72px]">
       <div className="min-w-0 flex-1">
-        <h1 className="text-[38px] leading-[1.06] sm:text-[56px]">Start your enquiry</h1>
-        <p className="text-body mt-4 max-w-[440px] text-[17px] leading-relaxed">
+        <SplitHeading
+          as="h1"
+          onLoad
+          text="Start your enquiry"
+          className="text-[38px] leading-[1.06] sm:text-[56px]"
+        />
+        <Reveal
+          as="p"
+          delay={0.2}
+          className="text-body mt-4 max-w-[440px] text-[17px] leading-relaxed"
+        >
           Tell us about your business and your budget. Melissa replies with an exact quote.
-        </p>
-        <GlassPanel className="mt-10 h-[400px] max-w-[520px] sm:h-[440px]">
+        </Reveal>
+        <GlassPanel className="mt-10 h-[400px] max-w-[520px] sm:h-[440px]" stateKey={pkg.slug}>
           <GlassCard
             title={pkg.name}
             subtitle="Your package"
@@ -81,98 +92,152 @@ export function EnquiryForm({
               { label: "Final quote", value: "From Melissa" },
             ]}
           />
-          <GlassRow label="Starts from" value={formatNaira(pkg.startingPrice)} />
-          {budget && <GlassRow label="Your budget" note={flagNote} value={formatNaira(amount)} />}
+          <GlassRow label="Starts from" amount={pkg.startingPrice} />
+          {budget && <GlassRow label="Your budget" note={flagNote} amount={amount} />}
         </GlassPanel>
       </div>
 
-      {state === "sent" ? (
-        <div className="bg-mist rounded-media p-9 lg:w-[560px] lg:flex-none" role="status">
-          <h2 className="text-3xl">Thank you, your enquiry is in.</h2>
-          <p className="text-body mt-3">Melissa will get back to you with a quote soon.</p>
-        </div>
-      ) : (
-        <form
-          onSubmit={onSubmit}
-          noValidate
-          className="bg-mist rounded-media shadow-card flex flex-col gap-5 p-6 sm:p-9 lg:w-[560px] lg:flex-none"
-        >
-          <Field label="Package">
-            <Select
-              name="packageSlug"
-              value={slug}
-              onChange={(e) => setSlug(e.target.value as PackageSlug)}
+      <AnimatePresence mode="wait" initial={false}>
+        {state === "sent" ? (
+          <motion.div
+            key="sent"
+            initial={{ opacity: 0, scale: 0.96, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.7, ease }}
+            className="bg-mist rounded-media p-9 lg:w-[560px] lg:flex-none"
+            role="status"
+          >
+            <motion.span
+              aria-hidden="true"
+              className="bg-ok-soft text-ok mb-5 flex size-12 items-center justify-center rounded-full"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.25 }}
             >
-              {packages.map((p) => (
-                <option key={p.slug} value={p.slug}>
-                  {p.name}, from {formatNaira(p.startingPrice)}
-                </option>
-              ))}
-            </Select>
-          </Field>
-
-          <Field label="Your budget (₦)" hint={errors.budget}>
-            <Input
-              name="budget"
-              inputMode="numeric"
-              value={budget ? Number(budget).toLocaleString("en-NG") : ""}
-              onChange={(e) => setBudget(e.target.value.replace(/\D/g, ""))}
-              placeholder="e.g. 100,000"
-              className={flag === "below" ? "border-[#e3a77d]" : ""}
-            />
-          </Field>
-          {flag === "below" && (
-            <div
-              className="bg-orange-soft -mt-1.5 flex gap-3.5 rounded-2xl px-[18px] py-4"
-              role="status"
-            >
-              <span
-                aria-hidden="true"
-                className="bg-orange flex size-[22px] flex-none items-center justify-center rounded-full text-[13px] font-semibold text-white"
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                i
-              </span>
-              <p className="text-[15px] leading-normal text-[#5a3416]">
-                {pkg.name} starts from {formatNaira(pkg.startingPrice)}.{" "}
-                {fits ? (
-                  <>
-                    Your budget fits{" "}
-                    <button type="button" onClick={() => setSlug(fits.slug)} className="underline">
-                      {fits.name}
-                    </button>
-                    , or you can still send this and we&apos;ll tell you what it can cover.
-                  </>
-                ) : (
-                  "You can still send this, and we'll tell you honestly what your budget can cover."
-                )}
-              </p>
+                <motion.path
+                  d="M5 12.5l4.5 4.5L19 7.5"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.5, ease, delay: 0.45 }}
+                />
+              </svg>
+            </motion.span>
+            <h2 className="text-3xl">Thank you, your enquiry is in.</h2>
+            <p className="text-body mt-3">Melissa will get back to you with a quote soon.</p>
+          </motion.div>
+        ) : (
+          <motion.form
+            key="form"
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12, transition: { duration: 0.3 } }}
+            transition={{ duration: 0.9, ease, delay: 0.25 }}
+            onSubmit={onSubmit}
+            noValidate
+            className="bg-mist rounded-media shadow-card flex flex-col gap-5 p-6 sm:p-9 lg:w-[560px] lg:flex-none"
+          >
+            <Field label="Package">
+              <Select
+                name="packageSlug"
+                value={slug}
+                onChange={(e) => setSlug(e.target.value as PackageSlug)}
+              >
+                {packages.map((p) => (
+                  <option key={p.slug} value={p.slug}>
+                    {p.name}, from {formatNaira(p.startingPrice)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+
+            <Field label="Your budget (₦)" hint={errors.budget}>
+              <Input
+                name="budget"
+                inputMode="numeric"
+                value={budget ? Number(budget).toLocaleString("en-NG") : ""}
+                onChange={(e) => setBudget(e.target.value.replace(/\D/g, ""))}
+                placeholder="e.g. 100,000"
+                className={flag === "below" ? "border-[#e3a77d]" : ""}
+              />
+            </Field>
+            <AnimatePresence initial={false}>
+              {flag === "below" && (
+                <motion.div
+                  key="below"
+                  initial={{ opacity: 0, height: 0, marginTop: -20 }}
+                  animate={{ opacity: 1, height: "auto", marginTop: -6 }}
+                  exit={{ opacity: 0, height: 0, marginTop: -20 }}
+                  transition={{ duration: 0.45, ease }}
+                  className="overflow-hidden"
+                  role="status"
+                >
+                  <div className="bg-orange-soft flex gap-3.5 rounded-2xl px-[18px] py-4">
+                    <span
+                      aria-hidden="true"
+                      className="bg-orange flex size-[22px] flex-none items-center justify-center rounded-full text-[13px] font-semibold text-white"
+                    >
+                      i
+                    </span>
+                    <p className="text-[15px] leading-normal text-[#5a3416]">
+                      {pkg.name} starts from {formatNaira(pkg.startingPrice)}.{" "}
+                      {fits ? (
+                        <>
+                          Your budget fits{" "}
+                          <button
+                            type="button"
+                            onClick={() => setSlug(fits.slug)}
+                            className="underline"
+                          >
+                            {fits.name}
+                          </button>
+                          , or you can still send this and we&apos;ll tell you what it can cover.
+                        </>
+                      ) : (
+                        "You can still send this, and we'll tell you honestly what your budget can cover."
+                      )}
+                    </p>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Your name" hint={errors.name}>
+                <Input name="name" autoComplete="name" placeholder="Ada Okafor" />
+              </Field>
+              <Field label="Business name" hint={errors.business}>
+                <Input name="business" autoComplete="organization" placeholder="Ada's Bakes" />
+              </Field>
             </div>
-          )}
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Your name" hint={errors.name}>
-              <Input name="name" autoComplete="name" placeholder="Ada Okafor" />
+            <Field label="Phone, WhatsApp or email" hint={errors.contact}>
+              <Input name="contact" autoComplete="tel" placeholder="080…" />
             </Field>
-            <Field label="Business name" hint={errors.business}>
-              <Input name="business" autoComplete="organization" placeholder="Ada's Bakes" />
+            <Field label="About your project (optional)">
+              <Textarea name="message" placeholder="What are you launching, and when?" />
             </Field>
-          </div>
-          <Field label="Phone, WhatsApp or email" hint={errors.contact}>
-            <Input name="contact" autoComplete="tel" placeholder="080…" />
-          </Field>
-          <Field label="About your project (optional)">
-            <Textarea name="message" placeholder="What are you launching, and when?" />
-          </Field>
 
-          <Button type="submit" disabled={state === "sending"} className="self-start">
-            {state === "sending" ? "Sending…" : "Send enquiry"}
-          </Button>
-          {state === "error" && <p className="text-warn text-sm">Please check the fields above.</p>}
-          <p className="text-muted text-[13px]">
-            Prices shown are starting prices. Melissa confirms the final quote.
-          </p>
-        </form>
-      )}
+            <Button type="submit" disabled={state === "sending"} className="self-start">
+              {state === "sending" ? "Sending…" : "Send enquiry"}
+            </Button>
+            {state === "error" && (
+              <p className="text-warn text-sm">Please check the fields above.</p>
+            )}
+            <p className="text-muted text-[13px]">
+              Prices shown are starting prices. Melissa confirms the final quote.
+            </p>
+          </motion.form>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

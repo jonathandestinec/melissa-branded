@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 const control =
-  "mt-2 block h-[52px] w-full rounded-[14px] border border-line bg-white px-4 text-base text-ink placeholder:text-muted focus:border-blue focus:outline-none focus:ring-2 focus:ring-blue/20";
+  "mt-2 block h-[52px] w-full rounded-[14px] border border-line bg-white px-4 text-base text-ink placeholder:text-muted transition-[border-color,box-shadow] duration-300 hover:border-[#c9c2b4] focus:border-blue focus:outline-none focus:ring-4 focus:ring-blue/15";
 
 /** Label + control + optional hint. Text is 16px so phones don't zoom in on focus. */
 export function Field({
@@ -17,7 +17,7 @@ export function Field({
     <label className="block">
       <span className="text-navy text-sm font-medium">{label}</span>
       {children}
-      {hint && <span className="text-muted mt-1.5 block text-sm">{hint}</span>}
+      {hint && <span className="text-muted animate-fade-up mt-1.5 block text-sm">{hint}</span>}
     </label>
   );
 }

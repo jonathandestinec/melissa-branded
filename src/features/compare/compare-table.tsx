@@ -1,9 +1,9 @@
-import Image from "next/image";
+import { Reveal } from "@/components/motion";
 import { Section } from "@/components/ui";
-import { packageMedia } from "@/features/packages/media";
 import { formatNaira } from "@/lib/format";
 import type { Package } from "@/lib/types";
 import { PackageSwitcher } from "./package-switcher";
+import { PriceCards } from "./price-cards";
 
 // Owner: Destine (workstream A). Desktop: Cube-style price cards + full table.
 // Phones: a package switcher with one card at a time.
@@ -21,11 +21,11 @@ export function CompareTable({ packages }: { packages: Package[] }) {
       intro="Each package includes everything in the one before it. Prices are where each one starts."
       aside={<PriceCards packages={packages} />}
     >
-      <div className="mt-8 lg:hidden">
+      <Reveal className="mt-8 lg:hidden">
         <PackageSwitcher packages={packages} />
-      </div>
+      </Reveal>
 
-      <div className="bg-mist rounded-media mt-12 hidden overflow-x-auto px-8 pt-2 pb-6 lg:block">
+      <Reveal className="bg-mist rounded-media mt-12 hidden overflow-x-auto px-8 pt-2 pb-6 lg:block">
         <table className="w-full min-w-[640px] border-collapse text-base">
           <thead>
             <tr>
@@ -45,7 +45,10 @@ export function CompareTable({ packages }: { packages: Package[] }) {
           </thead>
           <tbody>
             {rows.map((row, i) => (
-              <tr key={row.item} className="border-line/60 border-t">
+              <tr
+                key={row.item}
+                className="border-line/60 border-t transition-colors duration-300 hover:bg-white/60"
+              >
                 <td className="py-[18px]">{row.item}</td>
                 {packages.map((p) => (
                   <td
@@ -69,47 +72,7 @@ export function CompareTable({ packages }: { packages: Package[] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </Reveal>
     </Section>
-  );
-}
-
-/** Cube-style overlapping price cards, stepping down and right. Desktop only. */
-function PriceCards({ packages }: { packages: Package[] }) {
-  return (
-    <div
-      aria-hidden="true"
-      className="bg-mist rounded-media relative hidden h-[380px] w-[700px] flex-none overflow-hidden lg:block"
-    >
-      {packages.map((p, i) => (
-        <div
-          key={p.slug}
-          className="absolute w-[250px] rounded-[22px] border border-white bg-white/80 px-5 py-[18px] backdrop-blur-lg"
-          style={{
-            left: 40 + i * 190,
-            top: 44 + i * 52,
-            boxShadow: `0 ${10 + i * 4}px ${30 + i * 7}px rgb(22 33 58 / ${0.06 + i * 0.02})`,
-          }}
-        >
-          <div className="text-muted flex justify-between text-[15px]">
-            <span>{p.name}</span>
-            <span>All info</span>
-          </div>
-          <p className="mt-1.5 text-[26px] font-medium tracking-tight">
-            {formatNaira(p.startingPrice)}
-          </p>
-          <Image
-            src={packageMedia[p.slug].src}
-            alt=""
-            width={250}
-            height={120}
-            className="mt-4 h-[120px] w-full rounded-[14px] object-cover"
-          />
-        </div>
-      ))}
-      <span className="text-muted absolute bottom-6 left-10 font-mono text-[11px] tracking-[0.1em] uppercase">
-        Starting prices
-      </span>
-    </div>
   );
 }

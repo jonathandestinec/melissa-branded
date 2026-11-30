@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Reveal, SplitHeading, Stagger, StaggerItem } from "@/components/motion";
 import { ButtonLink, Container } from "@/components/ui";
 import { Mark } from "@/components/site/mark";
 import { packageMedia } from "@/features/packages/media";
@@ -18,11 +19,15 @@ export function ClosingCta({ packages }: { packages: Package[] }) {
   return (
     <section className="pt-24 sm:pt-[140px]">
       <Container>
-        <div className="bg-navy rounded-media flex flex-col gap-12 p-6 text-white sm:p-16 lg:flex-row lg:items-center lg:justify-between">
+        <Reveal
+          y={40}
+          className="bg-navy rounded-media flex flex-col gap-12 p-6 text-white sm:p-16 lg:flex-row lg:items-center lg:justify-between"
+        >
           <div className="min-w-0 flex-1">
-            <h2 className="max-w-[520px] text-[34px] leading-[1.08] text-white sm:text-[52px]">
-              Tell us about your brand
-            </h2>
+            <SplitHeading
+              text="Tell us about your brand"
+              className="max-w-[520px] text-[34px] leading-[1.08] text-white sm:text-[52px]"
+            />
             <p className="mt-4 max-w-[420px] text-[17px] text-[#c3cad8]">
               Pick a package, share your budget, and Melissa replies with an exact quote.
             </p>
@@ -31,14 +36,18 @@ export function ClosingCta({ packages }: { packages: Package[] }) {
             </ButtonLink>
           </div>
 
-          <div className="flex min-w-0 flex-col gap-2 lg:w-[400px] lg:flex-none">
-            <div className="relative h-[300px] overflow-hidden rounded-3xl">
+          <Stagger
+            gap={0.1}
+            delay={0.2}
+            className="flex min-w-0 flex-col gap-2 lg:w-[400px] lg:flex-none"
+          >
+            <StaggerItem className="group relative h-[300px] [transform:translateZ(0)] overflow-hidden rounded-3xl">
               <Image
                 src="/photos/swatches-desk.jpg"
                 alt="Pantone swatches on a designer's desk"
                 fill
                 sizes="400px"
-                className="object-cover"
+                className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
               />
               <div
                 aria-hidden="true"
@@ -71,33 +80,34 @@ export function ClosingCta({ packages }: { packages: Package[] }) {
                 </svg>
                 {whatsapp ? "Chat on WhatsApp" : "Send a message"}
               </a>
-            </div>
+            </StaggerItem>
             {packages.map((p, i) => (
-              <Link
-                key={p.slug}
-                href={`/enquire?package=${p.slug}`}
-                className="text-navy rounded-pill hover:bg-mist flex items-center gap-3 bg-white p-1.5"
-                style={{ marginInline: i * 14 }}
-              >
-                <Image
-                  src={packageMedia[p.slug].src}
-                  alt=""
-                  width={34}
-                  height={34}
-                  className="size-[34px] rounded-full object-cover"
-                />
-                <span className="flex-1 text-sm">{rowLabels[p.slug]}</span>
-                <span className="text-muted text-[13px]">{p.name}</span>
-                <span
-                  aria-hidden="true"
-                  className="bg-mist flex size-[34px] items-center justify-center rounded-full text-lg"
+              <StaggerItem key={p.slug}>
+                <Link
+                  href={`/enquire?package=${p.slug}`}
+                  className="group/row text-navy rounded-pill hover:bg-mist flex items-center gap-3 bg-white p-1.5 transition-[background-color,transform] duration-300 hover:translate-x-1"
+                  style={{ marginInline: i * 14 }}
                 >
-                  +
-                </span>
-              </Link>
+                  <Image
+                    src={packageMedia[p.slug].src}
+                    alt=""
+                    width={34}
+                    height={34}
+                    className="size-[34px] rounded-full object-cover"
+                  />
+                  <span className="flex-1 text-sm">{rowLabels[p.slug]}</span>
+                  <span className="text-muted text-[13px]">{p.name}</span>
+                  <span
+                    aria-hidden="true"
+                    className="bg-mist flex size-[34px] items-center justify-center rounded-full text-lg transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/row:rotate-90"
+                  >
+                    +
+                  </span>
+                </Link>
+              </StaggerItem>
             ))}
-          </div>
-        </div>
+          </Stagger>
+        </Reveal>
       </Container>
     </section>
   );

@@ -2,11 +2,12 @@ import Link from "next/link";
 import { ButtonLink, Container } from "@/components/ui";
 import { nav, site } from "@/lib/site";
 import { Mark } from "./mark";
+import { HeaderShell } from "./header-shell";
 import { MobileMenu } from "./mobile-menu";
 
 export function Header() {
   return (
-    <header className="bg-paper/90 sticky top-0 z-40 backdrop-blur">
+    <HeaderShell>
       <Container className="relative flex h-[72px] items-center gap-10">
         <Link
           href="/"
@@ -17,7 +18,11 @@ export function Header() {
         </Link>
         <nav aria-label="Main" className="text-navy hidden flex-1 gap-8 text-[15px] md:flex">
           {nav.map((item) => (
-            <Link key={item.href} href={item.href} className="hover:text-blue">
+            <Link
+              key={item.href}
+              href={item.href}
+              className="hover:text-blue relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:after:scale-x-100"
+            >
               {item.label}
             </Link>
           ))}
@@ -27,6 +32,6 @@ export function Header() {
           <MobileMenu />
         </div>
       </Container>
-    </header>
+    </HeaderShell>
   );
 }
