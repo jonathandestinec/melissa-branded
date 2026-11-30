@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600&family=Host+Grotesk:wght@400;500;600&family=Young+Serif&family=Schibsted+Grotesk:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #d9d6cf; padding: 24px; font-family: "Host Grotesk", sans-serif; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1200px); gap: 24px; }
+  .label { font: 500 15px "Geist Mono", monospace; color: #3a3a3a; margin: 0 0 8px 4px; letter-spacing: .02em; }
+  .frame { width: 1200px; height: 700px; position: relative; overflow: hidden; border-radius: 6px;
+    background: var(--ground); color: var(--ink); }
+  .nav { position: absolute; top: 28px; left: 48px; right: 48px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; }
+  .mark { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
+  .mark i { width: 22px; height: 22px; border-radius: 6px; background: var(--ink); position: relative; }
+  .mark i::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); }
+  .links { display: flex; gap: 28px; opacity: .7; }
+  .cta { background: var(--accent); color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+  .copy { position: absolute; left: 48px; top: 150px; width: 470px; }
+  .eyebrow { font: 500 12px "Geist Mono", monospace; letter-spacing: .08em; text-transform: uppercase; opacity: .55; margin-bottom: 22px; }
+  h1 { font-family: var(--display); font-weight: var(--dw); font-size: var(--ds); line-height: 1.02; letter-spacing: var(--dt); }
+  h1 span { opacity: .42; }
+  .sub { margin-top: 24px; font-size: 18px; line-height: 1.5; opacity: .66; width: 440px; }
+  .btns { margin-top: 32px; display: flex; gap: 10px; }
+  .b1 { background: var(--ink); color: var(--ground); padding: 13px 22px; border-radius: 999px; font-weight: 600; font-size: 15px; }
+  .b2 { background: var(--soft); padding: 13px 22px; border-radius: 999px; font-weight: 500; font-size: 15px; }
+  .photo { position: absolute; right: 48px; top: 96px; width: 500px; height: 556px; border-radius: 24px;
+    background: url(photos/p4471153.jpg) center 30% / cover; filter: saturate(.92) contrast(1.02); }
+  .chip { position: absolute; right: 96px; bottom: 92px; width: 300px; background: rgba(255,255,255,.94); border-radius: 18px; padding: 18px 20px; color: #16213a;
+    box-shadow: 0 10px 40px rgba(10,30,70,.18); }
+  .chip .row { display: flex; justify-content: space-between; font-size: 14px; opacity: .6; }
+  .chip .price { font-family: var(--display); font-weight: var(--dw); font-size: 30px; letter-spacing: -.02em; margin-top: 6px; }
+  .chip .meta { font: 400 11px "Geist Mono", monospace; opacity: .5; margin-top: 10px; letter-spacing: .04em; }
+  .foot { position: absolute; left: 48px; bottom: 24px; font: 400 10px "Geist Mono", monospace; opacity: .4; width: 520px; line-height: 1.5; }
+
+  /* palettes */
+  .pA { --ground: #f4f1ea; --ink: #16213a; --accent: #ef6c1a; --soft: #e7e2d8; }
+  .pB { --ground: #f6f7f9; --ink: #1d2433; --accent: #ef6c1a; --soft: #e6e9ef; }
+
+  /* type candidates */
+  .t1 { --display: "Funnel Display"; --dw: 500; --ds: 64px; --dt: -0.035em; }
+  .t2 { --display: "Host Grotesk"; --dw: 500; --ds: 62px; --dt: -0.04em; }
+  .t3 { --display: "Young Serif"; --dw: 400; --ds: 62px; --dt: -0.02em; }
+  .t4 { --display: "Schibsted Grotesk"; --dw: 500; --ds: 62px; --dt: -0.04em; }
+
+  .pal { display: flex; gap: 0; margin-top: 10px; width: 1200px; height: 56px; border-radius: 6px; overflow: hidden; font: 500 12px "Geist Mono", monospace; }
+  .pal div { flex: 1; display: flex; align-items: flex-end; padding: 8px 10px; }
+</style>
+</head>
+<body>
+<div class="grid">
+  <template id="frame">
+    <div class="nav"><div class="mark"><i></i>Melissa Branded</div><div class="links"><span>Packages</span><span>Compare</span><span>Find my package</span><span>FAQ</span></div><div class="cta">Enquire</div></div>
+    <div class="copy">
+      <div class="eyebrow">Branding · Printing · Creative studio</div>
+      <h1>See what your brand needs.<br><span>And what it starts from.</span></h1>
+      <p class="sub">Three clear packages with honest starting prices, and an advisor that matches your budget before you enquire.</p>
+      <div class="btns"><div class="b1">See packages</div><div class="b2">Find my package</div></div>
+    </div>
+    <div class="photo"></div>
+    <div class="chip"><div class="row"><span>Growth</span><span>3 of 3 includes</span></div><div class="price">From ₦150,000</div><div class="meta">BRAND GUIDE · SOCIAL KIT · PRINT</div></div>
+    <div class="foot">Melissa Branded is a branding, printing and creative studio. Prices shown are starting prices. Your final quote depends on your project.</div>
+  </template>
+  <div><p class="label">1 · Funnel Display + Host Grotesk · palette A (paper)</p><div class="frame pA t1"></div></div>
+  <div><p class="label">2 · Host Grotesk only · palette A (paper)</p><div class="frame pA t2"></div></div>
+  <div><p class="label">3 · Young Serif + Host Grotesk · palette A (paper)</p><div class="frame pA t3"></div></div>
+  <div><p class="label">4 · Schibsted Grotesk + Host Grotesk · palette B (cool white)</p><div class="frame pB t4"></div></div>
+  <div>
+    <p class="label">Palette A · paper</p>
+    <div class="pal"><div style="background:#f4f1ea">#F4F1EA paper</div><div style="background:#e7e2d8">#E7E2D8 card stock</div><div style="background:#16213a;color:#fff">#16213A navy ink</div><div style="background:#1f63c6;color:#fff">#1F63C6 process blue</div><div style="background:#ef6c1a;color:#fff">#EF6C1A orange (CTA only)</div></div>
+  </div>
+  <div>
+    <p class="label">Palette B · cool white</p>
+    <div class="pal"><div style="background:#f6f7f9">#F6F7F9 white</div><div style="background:#e6e9ef">#E6E9EF mist</div><div style="background:#1d2433;color:#fff">#1D2433 charcoal</div><div style="background:#1f63c6;color:#fff">#1F63C6 process blue</div><div style="background:#ef6c1a;color:#fff">#EF6C1A orange (CTA only)</div></div>
+  </div>
+</div>
+<script>
+  const t = document.getElementById('frame');
+  document.querySelectorAll('.frame').forEach(f => f.appendChild(t.content.cloneNode(true)));
+</script>
+</body>
+</html>
