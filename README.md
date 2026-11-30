@@ -10,6 +10,12 @@ Website for **Melissa Branded**, a branding, printing and creative solutions stu
 
 Group project, due **Thursday 3 December 2026**. Package names (Starter, Growth, Premium) and prices are **samples** until the owner sends hers.
 
+## Start here
+
+1. **[PHASES.md](PHASES.md)**: which phase we're in, and the handoff log of where the last person stopped.
+2. Your workstream's README (table below).
+3. [CONTRIBUTING.md](CONTRIBUTING.md): branches and pull requests.
+
 ## Run it on your computer
 
 You need [Node.js 20 or newer](https://nodejs.org) and Git.

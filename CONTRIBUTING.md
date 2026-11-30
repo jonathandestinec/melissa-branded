@@ -4,7 +4,9 @@ Seven people, three days. These steps stop us overwriting each other's work.
 
 ## 1. Pick up your task
 
-Find your workstream's issue on GitHub, assign yourself, and read the README in your feature folder.
+Read [PHASES.md](PHASES.md): check the current phase and the latest handoff log entry. Then find your workstream's issue on GitHub (they're grouped by phase milestone), assign yourself, and read the README in your feature folder.
+
+**When you stop working**, add a handoff log entry to PHASES.md (done, in progress, next, blockers) and push it. That's how the next person picks up.
 
 ## 2. Make your branch
 

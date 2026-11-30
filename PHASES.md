@@ -1,0 +1,102 @@
+# Build phases
+
+We build in phases. **Finish a phase before starting the next one.** Each phase has a goal, a checklist, and a "done when". Anyone can pick up where the last person stopped: read **Where we are**, then the **Handoff log**.
+
+## Where we are
+
+**Current phase:** 1. Design system
+**Last updated:** Mon 30 Nov 2026, by Destine
+
+---
+
+## Phase 0. Scaffold ✅ (Mon 30 Nov)
+
+**Goal:** a repo everyone can clone and run, with no keys needed.
+
+- [x] Next.js + TypeScript + Tailwind app
+- [x] Shared types, design tokens and UI components
+- [x] One folder per workstream, each with a README
+- [x] Database schema and sample data
+- [x] CI (lint, types, tests, build) and PR/issue templates
+- [x] Share preview image (Open Graph) on every page
+
+**Done when:** `npm run dev` works on a fresh clone with an empty `.env.local`. ✅
+
+## Phase 1. Design system (Mon 30 Nov to Tue 1 Dec morning)
+
+**Goal:** the look everyone builds with. Owner: Destine + design team. Issue #7.
+
+- [ ] Colours re-sampled from the clean logo (`src/app/globals.css`)
+- [ ] Font pairing chosen (`src/app/layout.tsx`)
+- [ ] Logo in the header and share image (`public/brand/`)
+- [ ] Hero section designed
+- [ ] Package card designed (reused by A)
+- [ ] Photo style chosen (real, credited photos)
+
+**Done when:** merged to `main`, and teammates can see the final look at localhost.
+
+> Teammates can start Phase 2 logic (data, forms, API) during Phase 1. Leave styling until Phase 1 is merged.
+
+## Phase 2. Core site (Tue 1 Dec)
+
+**Goal:** a client can see packages and send an enquiry that reaches Melissa.
+
+- [ ] A: Packages section and comparison table (#1)
+- [ ] B: FAQ, contact details, footer (#2)
+- [ ] C: Enquiry form with budget check (#3)
+- [ ] D: Telegram alert to Melissa (#4)
+- [ ] Destine: Neon database live, schema and seed run, `DATABASE_URL` shared
+
+**Done when:** proposal test cases 4, 5 and 8 pass on localhost with the real database.
+
+## Phase 3. Smart features and going live (Wed 2 Dec)
+
+**Goal:** the advisor and dashboard work, on a live link.
+
+- [ ] E: AI package advisor with Gemini and fallback (#5)
+- [ ] F: Admin dashboard: prices and enquiries (#6)
+- [ ] Destine: deployed on Vercel, env vars set, `NEXT_PUBLIC_SITE_URL` set
+- [ ] Share preview checked on the live link (image served as `image/png`)
+
+**Done when:** proposal test cases 1, 2, 3, 6 and 7 pass on the live link.
+
+## Phase 4. Real content and polish (Wed 2 Dec evening)
+
+**Goal:** no sample content left.
+
+- [ ] Melissa's package names, deliverables and starting prices
+- [ ] Real contact details and logo
+- [ ] FAQ answers checked with Melissa
+- [ ] Every page checked on a real phone
+
+**Done when:** a search for "TODO" and "sample" finds nothing that shows on the site.
+
+## Phase 5. Test and hand in (Thu 3 Dec)
+
+**Goal:** ready to demo and submit.
+
+- [ ] All 8 proposal test cases pass on the live link (screenshots saved)
+- [ ] Demo script rehearsed on a phone
+- [ ] Slides, brief, proposal and live link handed in
+
+---
+
+## Handoff log
+
+Newest at the top. **Add an entry whenever you stop working**, even for a short break, so the next person knows where to pick up.
+
+Format:
+
+```
+### <date, time> · <your name> · Phase <n>
+Done: what you finished (link PRs)
+In progress: what's half-done, and on which branch
+Next: the very next step
+Blockers: anything you're waiting on
+```
+
+### Mon 30 Nov, 16:20 · Destine · Phase 0 → 1
+Done: Phase 0 scaffold pushed to `main`. Issues #1 to #7 created.
+In progress: nothing.
+Next: Phase 1 design session (colours, fonts, hero, package card).
+Blockers: clean logo file, package names and prices from Melissa; teammates' GitHub usernames.
