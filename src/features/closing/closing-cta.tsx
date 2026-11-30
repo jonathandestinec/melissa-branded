@@ -40,6 +40,10 @@ export function ClosingCta({ packages }: { packages: Package[] }) {
                 sizes="400px"
                 className="object-cover"
               />
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/70 via-black/35 to-transparent"
+              />
               <div className="text-navy rounded-pill absolute top-4 left-4 flex items-center gap-2 bg-white/90 py-1.5 pr-3.5 pl-1.5 text-sm">
                 <Mark size={26} />
                 <b className="font-semibold">Melissa</b>

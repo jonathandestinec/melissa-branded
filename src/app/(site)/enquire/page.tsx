@@ -7,10 +7,15 @@ import type { PackageSlug } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
+const title = "Start your enquiry";
+const description =
+  "Tell Melissa Branded about your project and budget. She replies with an exact quote.";
+
 export const metadata: Metadata = {
-  title: "Enquire",
-  description:
-    "Tell Melissa Branded about your project and budget. She replies with an exact quote.",
+  title,
+  description,
+  openGraph: { type: "website", url: "/enquire", title, description },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default async function EnquirePage({

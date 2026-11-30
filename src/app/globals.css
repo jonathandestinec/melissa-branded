@@ -8,21 +8,21 @@
  */
 @theme {
   /* Grounds */
-  --color-paper: #ffffff;       /* page background (pure white) */
-  --color-mist: #f6f5f2;        /* cards, panels, FAQ rows */
-  --color-stock: #ece7dd;       /* soft pills, segmented controls */
-  --color-line: #ddd6c9;        /* hairlines, input borders */
+  --color-paper: #ffffff; /* page background (pure white) */
+  --color-mist: #f6f5f2; /* cards, panels, FAQ rows */
+  --color-stock: #ece7dd; /* soft pills, segmented controls */
+  --color-line: #ddd6c9; /* hairlines, input borders */
 
   /* Ink */
-  --color-navy: #16213a;        /* headings, text, dark pill, closing block */
+  --color-navy: #16213a; /* headings, text, dark pill, closing block */
   --color-ink: #16213a;
-  --color-body: #3a4252;        /* paragraphs */
-  --color-muted: #5c6473;       /* labels (passes 4.5:1 on white and mist) */
+  --color-body: #3a4252; /* paragraphs */
+  --color-muted: #5c6473; /* labels (passes 4.5:1 on white and mist) */
 
   /* Accents */
-  --color-blue: #1f63c6;        /* links, ticks, focus */
+  --color-blue: #1f63c6; /* links, ticks, focus */
   --color-blue-soft: #e9f1fb;
-  --color-orange: #ef6c1a;      /* ONLY the Enquire action */
+  --color-orange: #ef6c1a; /* ONLY the Enquire action */
   --color-orange-dark: #d85d0f;
   --color-orange-soft: #fdf1e8;
   --color-glass: rgb(18 52 112 / 0.58); /* frosted cards over the blue photo */
@@ -46,29 +46,32 @@
   --shadow-pill: 0 6px 24px rgb(0 0 0 / 0.12);
 }
 
-html {
-  scroll-behavior: smooth;
-}
+/* Base rules live in @layer base so Tailwind classes (text-white etc.) can override them. */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
 
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-}
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  color: var(--color-navy);
-  letter-spacing: -0.02em;
-}
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    color: var(--color-navy);
+    letter-spacing: -0.02em;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--color-blue);
-  outline-offset: 2px;
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
 }
 
 .no-scrollbar {
