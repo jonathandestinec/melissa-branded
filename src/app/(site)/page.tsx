@@ -1,8 +1,8 @@
 import { AdvisorSection } from "@/features/advisor/advisor-section";
 import { ClosingCta } from "@/features/closing/closing-cta";
-import { CompareTable } from "@/features/compare/compare-table";
 import { FaqSection } from "@/features/faq/faq-section";
 import { Hero } from "@/features/hero/hero";
+import { PackagesSection } from "@/features/packages/packages-section";
 import { getPackages } from "@/lib/packages";
 
 // Re-read prices on every request so dashboard changes show at once.
@@ -17,10 +17,10 @@ export default async function HomePage() {
   return (
     <>
       <Hero packages={packages} />
-      <CompareTable packages={packages} />
+      <PackagesSection packages={packages} />
       <AdvisorSection packages={packages} />
       <FaqSection />
-      <ClosingCta packages={packages} />
+      <ClosingCta />
     </>
   );
 }

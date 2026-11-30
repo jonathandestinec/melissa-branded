@@ -44,6 +44,20 @@
   --radius-pill: 999px;
   --shadow-card: 0 1px 2px rgb(22 33 58 / 0.05), 0 12px 40px rgb(22 33 58 / 0.06);
   --shadow-pill: 0 6px 24px rgb(0 0 0 / 0.12);
+
+  /* Motion: small CSS animations. Bigger ones use src/components/motion. */
+  --animate-fade-up: fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
+/* One shared grade for every photo, so stock and real work sit together. */
+@utility photo-grade {
+  filter: saturate(0.86) contrast(1.03) sepia(0.06);
 }
 
 /* Base rules live in @layer base so Tailwind classes (text-white etc.) can override them. */
@@ -79,4 +93,29 @@
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* FAQ answers open and close smoothly where the browser supports it. */
+:root {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    content-visibility 0.5s allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

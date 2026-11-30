@@ -7,8 +7,13 @@ export const site = {
   tagline: "Branding, printing and creative solutions",
   description:
     "See what your brand needs and what it starts from. Three clear branding packages, an advisor that matches your budget, and a quick enquiry straight to the studio.",
-  // Set NEXT_PUBLIC_SITE_URL in Vercel once the live URL exists.
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  // Live URL for share previews. On Vercel it falls back to the production domain
+  // automatically; set NEXT_PUBLIC_SITE_URL to override (e.g. a custom domain).
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000"),
   locale: "en_NG",
   currency: "NGN",
   contact: {
@@ -21,9 +26,4 @@ export const site = {
   },
 } as const;
 
-export const nav = [
-  { href: "/#packages", label: "Packages" },
-  { href: "/#compare", label: "Compare" },
-  { href: "/#advisor", label: "Find my package" },
-  { href: "/#faq", label: "FAQ" },
-] as const;
+export const nav = [{ href: "/#packages", label: "Packages" }] as const;

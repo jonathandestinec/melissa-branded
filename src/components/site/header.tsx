@@ -2,12 +2,12 @@ import Link from "next/link";
 import { ButtonLink, Container } from "@/components/ui";
 import { nav, site } from "@/lib/site";
 import { Mark } from "./mark";
-import { MobileMenu } from "./mobile-menu";
+import { HeaderShell } from "./header-shell";
 
 export function Header() {
   return (
-    <header className="bg-paper/90 sticky top-0 z-40 backdrop-blur">
-      <Container className="relative flex h-[72px] items-center gap-10">
+    <HeaderShell>
+      <Container className="relative flex h-[72px] items-center gap-5 sm:gap-8">
         <Link
           href="/"
           className="text-navy flex items-center gap-2.5 text-lg font-semibold tracking-tight whitespace-nowrap"
@@ -15,18 +15,22 @@ export function Header() {
           <Mark />
           {site.name}
         </Link>
-        <nav aria-label="Main" className="text-navy hidden flex-1 gap-8 text-[15px] md:flex">
+        {/* Logo, one link, one action: the page is short enough not to need more. */}
+        <nav aria-label="Main" className="text-navy ml-auto hidden gap-8 text-[15px] sm:flex">
           {nav.map((item) => (
-            <Link key={item.href} href={item.href} className="hover:text-blue">
+            <Link
+              key={item.href}
+              href={item.href}
+              className="hover:text-blue relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-500 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:after:scale-x-100"
+            >
               {item.label}
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <ButtonLink href="/enquire">Enquire</ButtonLink>
-          <MobileMenu />
-        </div>
+        <ButtonLink href="/enquire" className="ml-auto sm:ml-0">
+          Enquire
+        </ButtonLink>
       </Container>
-    </header>
+    </HeaderShell>
   );
 }

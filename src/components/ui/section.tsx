@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Reveal, SplitHeading } from "@/components/motion";
 import { Container } from "./container";
 
 /** Every homepage block after the hero: 140px apart, serif heading, one line, one object. */
@@ -22,8 +23,14 @@ export function Section({
         {(title || intro || aside) && (
           <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
             <header className="max-w-xl flex-1">
-              {title && <h2 className="text-[34px] leading-[1.1] sm:text-5xl">{title}</h2>}
-              {intro && <p className="text-body mt-4 text-[17px] leading-relaxed">{intro}</p>}
+              {title && (
+                <SplitHeading text={title} className="text-[34px] leading-[1.1] sm:text-5xl" />
+              )}
+              {intro && (
+                <Reveal as="p" delay={0.15} className="text-body mt-4 text-[17px] leading-relaxed">
+                  {intro}
+                </Reveal>
+              )}
             </header>
             {aside}
           </div>

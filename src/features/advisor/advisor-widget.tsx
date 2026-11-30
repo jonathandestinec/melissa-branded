@@ -1,30 +1,15 @@
 "use client";
 
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import {
-  Button,
-  ButtonLink,
-  Field,
-  GlassCard,
-  GlassPanel,
-  GlassRow,
-  Input,
-  Select,
-} from "@/components/ui";
+import { ease, Reveal, SplitHeading } from "@/components/motion";
+import { Button, ButtonLink, Field, GlassCard, GlassPanel, GlassRow, Input } from "@/components/ui";
 import { packageMedia } from "@/features/packages/media";
-import { formatNaira } from "@/lib/format";
 import type { AdvisorReply, Package } from "@/lib/types";
 
-const sizes = {
-  solo: "Just me",
-  small: "Small, 2–10 people",
-  growing: "Growing, 11–50",
-  established: "Established, 50+",
-} as const;
+type Asked = { budget: number; businessType: string };
 
-type Asked = { budget: number; businessSize: keyof typeof sizes; businessType: string };
-
-// Owner: Destine (workstream E). Left: three questions. Right: the answer as a glass stack.
+// Owner: Destine (workstream E). Left: two questions. Right: the answer as a glass stack.
 export function AdvisorWidget({ packages }: { packages: Package[] }) {
   const [reply, setReply] = useState<AdvisorReply | null>(null);
   const [asked, setAsked] = useState<Asked | null>(null);
@@ -38,7 +23,6 @@ export function AdvisorWidget({ packages }: { packages: Package[] }) {
     const form = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     const body: Asked = {
       budget: Number(form.budget.replace(/\D/g, "")),
-      businessSize: form.businessSize as Asked["businessSize"],
       businessType: form.businessType,
     };
     const res = await fetch("/api/advisor", {
@@ -50,99 +34,98 @@ export function AdvisorWidget({ packages }: { packages: Package[] }) {
       setReply(await res.json());
       setAsked(body);
     } else {
-      setError("Please fill in all three answers.");
+      setError("Please fill in both answers.");
     }
     setLoading(false);
   }
 
   const pkg = packages.find((p) => p.slug === reply?.suggested);
   const cheapest = packages[0];
+  // The empty state shows a worked example, so the panel is never a blank box.
+  const example = (cheapest?.startingPrice ?? 50000) + 30000;
 
   return (
     <div className="flex flex-col gap-12 lg:flex-row lg:items-center lg:gap-16">
       <div className="min-w-0 flex-1">
-        <h2 className="text-[34px] leading-[1.1] sm:text-5xl">Not sure which fits?</h2>
-        <p className="text-body mt-4 max-w-[440px] text-[17px] leading-relaxed">
-          Tell the advisor your budget and business. It suggests a package and says honestly what
-          your budget covers.
-        </p>
-        <form onSubmit={onSubmit} className="mt-8 grid max-w-[480px] gap-4">
-          <Field label="Your budget (₦)">
-            <Input name="budget" inputMode="numeric" required placeholder="e.g. 80000" />
-          </Field>
-          <Field label="How big is your business?">
-            <Select name="businessSize" defaultValue="small">
-              {Object.entries(sizes).map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="What kind of business?">
-            <Input name="businessType" required placeholder="e.g. bakery, fashion, school" />
-          </Field>
-          <Button type="submit" variant="dark" disabled={loading} className="justify-self-start">
-            {loading ? "Thinking…" : "Suggest a package"}
-          </Button>
-          {error && <p className="text-warn text-sm">{error}</p>}
-        </form>
+        <SplitHeading
+          text="Not sure which fits?"
+          className="text-[34px] leading-[1.1] sm:text-5xl"
+        />
+        <Reveal
+          as="p"
+          delay={0.15}
+          className="text-body mt-4 max-w-[34ch] text-[17px] leading-relaxed"
+        >
+          Tell us your budget. We&apos;ll point you to a package.
+        </Reveal>
+        <Reveal delay={0.25}>
+          <form onSubmit={onSubmit} className="mt-9 grid max-w-[420px] gap-4">
+            <Field label="Your budget (₦)">
+              <Input name="budget" inputMode="numeric" required placeholder="e.g. 80,000" />
+            </Field>
+            <Field label="What do you sell?">
+              <Input name="businessType" required placeholder="e.g. cakes, clothes, school fees" />
+            </Field>
+            <Button type="submit" variant="dark" disabled={loading} className="justify-self-start">
+              {loading ? "Thinking…" : "Suggest a package"}
+            </Button>
+            {error && <p className="text-warn animate-fade-up text-sm">{error}</p>}
+          </form>
+        </Reveal>
       </div>
 
       <div className="min-w-0 lg:w-[600px] lg:flex-none" aria-live="polite">
-        <GlassPanel className="h-[440px] sm:h-[520px]">
+        <GlassPanel
+          className="h-[440px] sm:h-[520px]"
+          stateKey={reply && asked ? `${reply.suggested ?? "below"}-${asked.budget}` : "empty"}
+        >
           {!reply || !asked ? (
             <>
-              <GlassCard title="Package advisor" subtitle="Your suggestion appears here" />
-              <GlassRow
-                label="Packages start from"
-                value={formatNaira(cheapest?.startingPrice ?? 0)}
-              />
+              <GlassCard title={cheapest?.name ?? "Starter"} subtitle="Example: a bakery" />
+              <GlassRow label="Their budget" amount={example} />
+              <GlassRow label="Starts from" amount={cheapest?.startingPrice ?? 0} />
             </>
           ) : pkg ? (
             <>
               <GlassCard
                 title={pkg.name}
-                subtitle="Suggested for your budget"
+                subtitle="Suggested for you"
                 thumb={packageMedia[pkg.slug].src}
-                meta={[
-                  { label: "Business", value: asked.businessType },
-                  { label: "Size", value: sizes[asked.businessSize] },
-                ]}
+                meta={[{ label: "Business", value: asked.businessType }]}
               />
-              <GlassRow
-                label="Your budget"
-                note={`fits ${pkg.name}`}
-                value={formatNaira(asked.budget)}
-              />
-              <GlassRow label="Starts from" value={formatNaira(pkg.startingPrice)} />
+              <GlassRow label="Your budget" note={`fits ${pkg.name}`} amount={asked.budget} />
+              <GlassRow label="Starts from" amount={pkg.startingPrice} />
             </>
           ) : (
             <>
               <GlassCard title="A first step" subtitle="Your budget is below our packages" />
-              <GlassRow label="Your budget" value={formatNaira(asked.budget)} />
-              <GlassRow
-                label={`${cheapest.name} from`}
-                value={formatNaira(cheapest.startingPrice)}
-              />
+              <GlassRow label="Your budget" amount={asked.budget} />
+              <GlassRow label={`${cheapest.name} from`} amount={cheapest.startingPrice} />
             </>
           )}
         </GlassPanel>
-        {reply && (
-          <>
-            <p className="text-body mt-5 max-w-[560px] text-base leading-relaxed">
-              “{reply.message}”
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <ButtonLink href={`/enquire${pkg ? `?package=${pkg.slug}` : ""}`}>
-                {pkg ? `Enquire about ${pkg.name}` : "Send an enquiry"}
-              </ButtonLink>
-              <Button variant="soft" onClick={() => setReply(null)}>
-                Ask again
-              </Button>
-            </div>
-          </>
-        )}
+        <AnimatePresence mode="wait">
+          {reply && (
+            <motion.div
+              key={`${reply.suggested}-${asked?.budget}`}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 0.6, ease, delay: 0.35 } }}
+              exit={{ opacity: 0, y: -8, transition: { duration: 0.25 } }}
+            >
+              <p className="text-body mt-5 max-w-[560px] text-base leading-relaxed">
+                “{reply.message}”
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <ButtonLink href={pkg ? `/enquire?package=${pkg.slug}` : "/#packages"}>
+                  {pkg ? `Choose ${pkg.name}` : "See the packages"}
+                </ButtonLink>
+                <Button variant="soft" onClick={() => setReply(null)}>
+                  Ask again
+                </Button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

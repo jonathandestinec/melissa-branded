@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Host_Grotesk, Source_Serif_4 } from "next/font/google";
+import { MotionProvider } from "@/components/motion";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -39,8 +40,11 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={`${body.variable} ${heading.variable} ${label.variable}`}>{children}</body>
+    // Font variables go on <html> so the @theme tokens on :root can read them.
+    <html lang="en" className={`${body.variable} ${heading.variable} ${label.variable}`}>
+      <body>
+        <MotionProvider>{children}</MotionProvider>
+      </body>
     </html>
   );
 }

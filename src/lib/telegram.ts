@@ -54,7 +54,7 @@ export function buildAlertText(e: EnquiryInput, pkg: Package, flag: BudgetFlag):
     `Budget: ${formatNaira(e.budget)} (starts from ${formatNaira(pkg.startingPrice)})`,
     "",
     `Name: ${e.name}`,
-    `Business: ${e.business}`,
+    `Business: ${e.business || "not given"}`,
     `Contact: ${e.contact}`,
     e.message ? `\n${e.message}` : "",
   ]

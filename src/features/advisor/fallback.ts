@@ -16,7 +16,7 @@ export function fallbackAdvice(input: AdvisorInput, packages: Package[]): Adviso
       source: "fallback",
       message: `Thanks for sharing your budget. Our packages start from ${formatNaira(
         cheapest.startingPrice,
-      )} for ${cheapest.name}. Your budget could cover a smaller first step, like a simple logo. Send an enquiry and Melissa will tell you exactly what's possible.`,
+      )} for ${cheapest.name}. That's the lowest we can go and still do the work properly, so it's worth saving towards it. When you're ready, pick a package and send an enquiry.`,
     };
   }
 

@@ -30,6 +30,18 @@ export async function POST(req: Request) {
       { status: 400 },
     );
 
+  // Starting prices are the floor: nobody can enquire below them.
+  if (input.budget < pkg.startingPrice)
+    return NextResponse.json(
+      {
+        ok: false,
+        errors: {
+          budget: `The lowest budget for ${pkg.name} is ₦${pkg.startingPrice.toLocaleString("en-NG")}`,
+        },
+      },
+      { status: 400 },
+    );
+
   const flag = budgetFlag(input.budget, pkg, packages);
   const id = await saveEnquiry(input, flag);
   await sendEnquiryAlert(input, pkg, flag); // never throws
