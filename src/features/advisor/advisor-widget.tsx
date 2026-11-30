@@ -1,10 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
-import { ease, Reveal, SplitHeading } from "@/components/motion";
+import { useEffect, useRef, useState } from "react";
+import { Reveal, SplitHeading } from "@/components/motion";
 import { Button, ButtonLink, Field, GlassCard, GlassPanel, GlassRow, Input } from "@/components/ui";
-import { packageMedia } from "@/features/packages/media";
 import type { AdvisorReply, Package } from "@/lib/types";
 
 type Asked = { budget: number; businessType: string };
@@ -15,6 +13,14 @@ export function AdvisorWidget({ packages }: { packages: Package[] }) {
   const [asked, setAsked] = useState<Asked | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const answer = useRef<HTMLDivElement>(null);
+
+  // On phones the answer sits below the form, so bring it into view when it arrives.
+  useEffect(() => {
+    if (reply && window.matchMedia("(max-width: 1023px)").matches) {
+      answer.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [reply]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -74,9 +80,13 @@ export function AdvisorWidget({ packages }: { packages: Package[] }) {
         </Reveal>
       </div>
 
-      <div className="min-w-0 lg:w-[600px] lg:flex-none" aria-live="polite">
+      <div
+        ref={answer}
+        className="min-w-0 scroll-mt-24 lg:w-[600px] lg:flex-none"
+        aria-live="polite"
+      >
         <GlassPanel
-          className="h-[440px] sm:h-[520px]"
+          className="min-h-[440px] sm:min-h-[520px]"
           stateKey={reply && asked ? `${reply.suggested ?? "below"}-${asked.budget}` : "empty"}
         >
           {!reply || !asked ? (
@@ -85,47 +95,34 @@ export function AdvisorWidget({ packages }: { packages: Package[] }) {
               <GlassRow label="Their budget" amount={example} />
               <GlassRow label="Starts from" amount={cheapest?.startingPrice ?? 0} />
             </>
-          ) : pkg ? (
-            <>
-              <GlassCard
-                title={pkg.name}
-                subtitle="Suggested for you"
-                thumb={packageMedia[pkg.slug].src}
-                meta={[{ label: "Business", value: asked.businessType }]}
-              />
-              <GlassRow label="Your budget" note={`fits ${pkg.name}`} amount={asked.budget} />
-              <GlassRow label="Starts from" amount={pkg.startingPrice} />
-            </>
           ) : (
             <>
-              <GlassCard title="A first step" subtitle="Your budget is below our packages" />
+              <GlassCard
+                title={pkg ? pkg.name : "Not quite yet"}
+                subtitle={pkg ? "Suggested for you" : "Your budget is below our packages"}
+              >
+                <p className="mt-4 text-sm leading-relaxed text-white/90">{reply.message}</p>
+              </GlassCard>
               <GlassRow label="Your budget" amount={asked.budget} />
-              <GlassRow label={`${cheapest.name} from`} amount={cheapest.startingPrice} />
-            </>
-          )}
-        </GlassPanel>
-        <AnimatePresence mode="wait">
-          {reply && (
-            <motion.div
-              key={`${reply.suggested}-${asked?.budget}`}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0, transition: { duration: 0.6, ease, delay: 0.35 } }}
-              exit={{ opacity: 0, y: -8, transition: { duration: 0.25 } }}
-            >
-              <p className="text-body mt-5 max-w-[560px] text-base leading-relaxed">
-                “{reply.message}”
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <ButtonLink href={pkg ? `/enquire?package=${pkg.slug}` : "/#packages"}>
-                  {pkg ? `Choose ${pkg.name}` : "See the packages"}
-                </ButtonLink>
+              <GlassRow
+                label={pkg ? "Starts from" : `${cheapest.name} from`}
+                amount={pkg ? pkg.startingPrice : cheapest.startingPrice}
+              />
+              <div className="mt-2 flex flex-wrap gap-2">
+                {pkg ? (
+                  <ButtonLink href={`/enquire?package=${pkg.slug}`}>Choose {pkg.name}</ButtonLink>
+                ) : (
+                  <ButtonLink href="/#packages" variant="light">
+                    See the packages
+                  </ButtonLink>
+                )}
                 <Button variant="soft" onClick={() => setReply(null)}>
                   Ask again
                 </Button>
               </div>
-            </motion.div>
+            </>
           )}
-        </AnimatePresence>
+        </GlassPanel>
       </div>
     </div>
   );
