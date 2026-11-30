@@ -19,7 +19,7 @@ export function ClosingCta() {
               className="max-w-[520px] text-[34px] leading-[1.05] text-white sm:text-[56px]"
             />
             <p className="mt-4 max-w-[34ch] text-[17px] text-[#c3cad8]">
-              Pick a package and Melissa replies with your exact quote.
+              Choose a package and Melissa will send your exact quote.
             </p>
             <ButtonLink href="/enquire" className="mt-8">
               Start an enquiry

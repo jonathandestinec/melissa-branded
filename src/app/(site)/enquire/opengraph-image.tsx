@@ -6,5 +6,5 @@ export const size = shareImageSize;
 export const contentType = "image/png";
 
 export default function OpengraphImage() {
-  return renderShareImage("Share your budget. Melissa replies with an exact quote.");
+  return renderShareImage("Tell us what you need. Melissa will reply with your exact quote.");
 }

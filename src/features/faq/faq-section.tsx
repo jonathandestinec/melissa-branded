@@ -8,7 +8,7 @@ export function FaqSection() {
     <section id="faq" className="scroll-mt-20 pt-24 sm:pt-[140px]">
       <Container className="flex flex-col gap-10 lg:flex-row lg:gap-16">
         <SplitHeading
-          text="Good questions"
+          text="Questions people ask"
           className="flex-1 text-[34px] leading-[1.1] sm:text-5xl"
         />
         <Stagger className="flex min-w-0 flex-col gap-2.5 lg:w-[720px] lg:flex-none">

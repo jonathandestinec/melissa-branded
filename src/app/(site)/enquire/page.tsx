@@ -7,9 +7,9 @@ import type { PackageSlug } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-const title = "Start your enquiry";
+const title = "Tell us what you need";
 const description =
-  "Tell Melissa Branded about your project and budget. She replies with an exact quote.";
+  "Pick a package and share your budget. Melissa will reply with your exact quote.";
 
 export const metadata: Metadata = {
   title,
