@@ -10,7 +10,7 @@ export function CompareDetails({ packages }: { packages: Package[] }) {
   );
 
   return (
-    <details className="group border-stock mt-5 rounded-[20px] border bg-white px-6 py-[18px]">
+    <details className="group bg-mist mt-4 rounded-[20px] px-6 py-[18px] sm:px-8">
       <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
         Compare every item side by side
         <span

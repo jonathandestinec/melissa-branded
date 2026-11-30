@@ -13,7 +13,7 @@ export function Footer() {
           {contacts.length > 0 && <span className="text-body">{contacts.join(" · ")}</span>}
         </div>
         <p className="text-muted mt-10 max-w-3xl font-mono text-[11px] leading-relaxed">
-          Prices are starting prices. Melissa confirms your final quote. Photos: Pexels.
+          Prices are starting prices. Melissa confirms your final quote.
         </p>
       </Container>
     </footer>

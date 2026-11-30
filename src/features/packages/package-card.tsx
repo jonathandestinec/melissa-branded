@@ -2,42 +2,37 @@ import { CountUp } from "@/components/motion";
 import { ButtonLink } from "@/components/ui";
 import type { Package } from "@/lib/types";
 
-/** The package most clients pick: shown as the dark card with the orange button. */
+/** The package most clients pick: shown on orange with the dark button. */
 export const featuredPackage = "growth";
 
 /**
- * One package: name, the price it starts from (the lowest it can be done for), what it
- * adds, and one button. Used in the desktop grid and the phone switcher.
+ * One package, kept simple: name, one line, the price it starts from (the lowest it can
+ * be done for) and one button. The full list of items lives in the comparison below.
  */
-export function PackageCard({ pkg, prev }: { pkg: Package; prev?: Package }) {
-  const dark = pkg.slug === featuredPackage;
+export function PackageCard({ pkg }: { pkg: Package; prev?: Package }) {
+  const featured = pkg.slug === featuredPackage;
   return (
     <div
-      className={`rounded-media flex h-full flex-col p-7 sm:p-8 ${dark ? "bg-navy text-white" : "bg-mist text-navy"}`}
+      className={`rounded-media flex h-full flex-col p-8 sm:p-12 ${featured ? "bg-orange text-white" : "bg-mist text-navy"}`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <h3 className={`font-sans text-[15px] font-semibold ${dark ? "text-white" : ""}`}>
-          {pkg.name}
-        </h3>
-        {dark && <span className="rounded-pill bg-white/12 px-3 py-1 text-xs">Most picked</span>}
-      </div>
+      <h3
+        className={`font-sans text-[22px] font-semibold tracking-tight ${featured ? "text-white" : ""}`}
+      >
+        {pkg.name}
+        {featured && <span className="ml-2.5 text-[13px] font-medium opacity-85">Most chosen</span>}
+      </h3>
+      <p className={`mt-2.5 ${featured ? "text-white/90" : "text-muted"}`}>{pkg.summary}</p>
+      <p className={`mt-10 text-sm sm:mt-12 ${featured ? "text-white/85" : "text-muted"}`}>
+        Starts from
+      </p>
       <CountUp
         value={pkg.startingPrice}
-        className="font-display mt-5 block text-[44px] leading-none tracking-[-0.02em] tabular-nums sm:text-[48px]"
+        className="mt-1 block text-[40px] leading-none font-bold tracking-[-0.03em] tabular-nums sm:text-[44px]"
       />
-      <p className={`mt-2 text-sm ${dark ? "text-[#aeb7c8]" : "text-muted"}`}>starts from</p>
-      <ul className="mt-7 flex flex-1 flex-col gap-3 text-[15px]">
-        {prev && (
-          <li className={dark ? "text-[#aeb7c8]" : "text-muted"}>Everything in {prev.name}</li>
-        )}
-        {pkg.includes.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
       <ButtonLink
         href={`/enquire?package=${pkg.slug}`}
-        variant={dark ? "primary" : "soft"}
-        className="mt-8 w-full font-semibold"
+        variant={featured ? "dark" : "light"}
+        className="mt-10 w-full"
       >
         Choose {pkg.name}
       </ButtonLink>

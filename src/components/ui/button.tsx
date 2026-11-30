@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
 /**
- * primary: orange, ONLY for Enquire. One per screen.
- * dark:    navy, the main non-enquiry action ("Find my package").
+ * primary: orange, for an action on a white or grey ground (the advisor, the form).
+ * dark:    navy, the main action in the header, hero, cards and on orange panels.
  * soft:    card-stock grey, secondary ("Ask again").
  * light:   white pill sitting on a photo.
  */

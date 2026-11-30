@@ -1,16 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Host_Grotesk, Source_Serif_4 } from "next/font/google";
+import { Geist_Mono, Host_Grotesk } from "next/font/google";
 import { MotionProvider } from "@/components/motion";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-// Approved type: Source Serif 4 for headlines, Host Grotesk for everything else,
+// Approved type: Host Grotesk for headings (bold, tight) and text,
 // Geist Mono for tiny caps labels. Change fonts here only.
-const heading = Source_Serif_4({
-  variable: "--font-heading",
-  subsets: ["latin"],
-  axes: ["opsz"],
-});
 const body = Host_Grotesk({ variable: "--font-body", subsets: ["latin"] });
 const label = Geist_Mono({ variable: "--font-label", subsets: ["latin"] });
 
@@ -41,7 +36,7 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     // Font variables go on <html> so the @theme tokens on :root can read them.
-    <html lang="en" className={`${body.variable} ${heading.variable} ${label.variable}`}>
+    <html lang="en" className={`${body.variable} ${label.variable}`}>
       <body>
         <MotionProvider>{children}</MotionProvider>
       </body>

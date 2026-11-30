@@ -2,14 +2,17 @@ import type { ReactNode } from "react";
 import { Reveal, SplitHeading } from "@/components/motion";
 import { Container } from "./container";
 
-/** Every homepage block after the hero: 140px apart, serif heading, one line, one object. */
+/** Every homepage block after the hero: 160px apart, bold heading, one line, one object. */
 export function Section({
   id,
   title,
   intro,
   children,
   aside,
+  center = false,
 }: {
+  /** Centre the heading and intro (packages). */
+  center?: boolean;
   id?: string;
   title?: string;
   intro?: string;
@@ -18,16 +21,26 @@ export function Section({
   children?: ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-20 pt-24 sm:pt-[140px]">
+    <section id={id} className="scroll-mt-20 pt-24 sm:pt-40">
       <Container>
         {(title || intro || aside) && (
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
-            <header className="max-w-xl flex-1">
+          <div
+            className={
+              center
+                ? "text-center"
+                : "flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between"
+            }
+          >
+            <header className={center ? "mx-auto max-w-2xl" : "max-w-xl flex-1"}>
               {title && (
-                <SplitHeading text={title} className="text-[34px] leading-[1.1] sm:text-5xl" />
+                <SplitHeading text={title} className="text-[34px] leading-[1.02] sm:text-[56px]" />
               )}
               {intro && (
-                <Reveal as="p" delay={0.15} className="text-body mt-4 text-[17px] leading-relaxed">
+                <Reveal
+                  as="p"
+                  delay={0.15}
+                  className="text-muted mt-4 text-[17px] leading-relaxed sm:text-lg"
+                >
                   {intro}
                 </Reveal>
               )}

@@ -27,7 +27,7 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <ButtonLink href="/enquire" className="ml-auto sm:ml-0">
+        <ButtonLink href="/enquire" variant="dark" className="ml-auto sm:ml-0">
           Enquire
         </ButtonLink>
       </Container>

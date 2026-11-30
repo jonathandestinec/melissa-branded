@@ -2,7 +2,7 @@
 
 /*
  * DESIGN TOKENS — the single source of truth for colour, type and shape.
- * Approved design: the design canvas Destine shared (Retell-style, white ground).
+ * Approved design: the split layout on the design canvas (white ground, soft grey and orange panels).
  * Use the Tailwind classes these create (bg-mist, text-navy, rounded-media ...).
  * Never type a hex colour inside a component. Need a new token? Ask Destine.
  */
@@ -22,7 +22,7 @@
   /* Accents */
   --color-blue: #1f63c6; /* links, ticks, focus */
   --color-blue-soft: #e9f1fb;
-  --color-orange: #ef6c1a; /* ONLY the Enquire action */
+  --color-orange: #ef6c1a; /* the one accent: hero panel, featured package, closing card */
   --color-orange-dark: #d85d0f;
   --color-orange-soft: #fdf1e8;
   --color-glass: rgb(18 52 112 / 0.58); /* frosted cards over the blue photo */
@@ -35,7 +35,7 @@
 
   /* Type (fonts are loaded in src/app/layout.tsx) */
   --font-sans: var(--font-body);
-  --font-display: var(--font-heading);
+  --font-display: var(--font-body); /* headings: Host Grotesk bold, set tight */
   --font-mono: var(--font-label);
 
   /* Shape */
@@ -77,9 +77,9 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 700;
     color: var(--color-navy);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
   }
 
   :focus-visible {

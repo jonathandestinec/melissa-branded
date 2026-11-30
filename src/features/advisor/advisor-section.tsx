@@ -5,7 +5,7 @@ import { AdvisorWidget } from "./advisor-widget";
 // Owner: Destine (workstream E). See README.md in this folder.
 export function AdvisorSection({ packages }: { packages: Package[] }) {
   return (
-    <section id="advisor" className="scroll-mt-20 pt-24 sm:pt-[140px]">
+    <section id="advisor" className="scroll-mt-20 pt-24 sm:pt-40">
       <Container>
         <AdvisorWidget packages={packages} />
       </Container>

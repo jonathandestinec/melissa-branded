@@ -1,59 +1,33 @@
-import Image from "next/image";
 import { Reveal, SplitHeading } from "@/components/motion";
-import { ButtonLink, Container, Grain } from "@/components/ui";
+import { ButtonLink, Container } from "@/components/ui";
 import { site } from "@/lib/site";
 
-/** Navy closing block: one headline, one line, one button, and a photo with a WhatsApp pill. */
+/** Orange closing card: one headline, one line, one button, and WhatsApp if we have it. */
 export function ClosingCta() {
   const whatsapp: string = site.contact.whatsapp;
   return (
-    <section className="pt-24 sm:pt-[140px]">
+    <section className="pt-24 sm:pt-40">
       <Container>
         <Reveal
           y={40}
-          className="bg-navy rounded-media flex flex-col gap-12 p-6 text-white sm:p-16 lg:flex-row lg:items-center lg:justify-between"
+          className="bg-orange rounded-media flex flex-col items-center px-6 py-20 text-center text-white sm:py-[140px]"
         >
-          <div className="min-w-0 flex-1">
-            <SplitHeading
-              text="Let’s build your brand."
-              className="max-w-[520px] text-[34px] leading-[1.05] text-white sm:text-[56px]"
-            />
-            <p className="mt-4 max-w-[34ch] text-[17px] text-[#c3cad8]">
-              Tell Melissa about your business, and she’ll take it from there.
-            </p>
-            <ButtonLink href="/enquire" className="mt-8">
+          <SplitHeading
+            text="Let’s build your brand."
+            className="text-[40px] leading-none text-white sm:text-[80px]"
+          />
+          <p className="mt-5 max-w-[40ch] text-base text-white/90 sm:mt-6 sm:text-[19px]">
+            Tell Melissa about your business, and she’ll take it from there.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3 sm:mt-10">
+            <ButtonLink href="/enquire" variant="dark">
               Start an enquiry
             </ButtonLink>
-          </div>
-
-          <div className="group relative h-[280px] [transform:translateZ(0)] overflow-hidden rounded-3xl sm:h-[320px] lg:w-[400px] lg:flex-none">
-            <Image
-              src="/photos/swatches-desk.jpg"
-              alt="Pantone swatches on a designer's desk"
-              fill
-              sizes="400px"
-              className="photo-grade object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
-            />
-            <Grain />
-            <a
-              href={whatsapp ? `https://wa.me/${whatsapp.replace(/\D/g, "")}` : "/enquire"}
-              className="text-navy rounded-pill hover:bg-mist absolute bottom-4 left-4 flex min-h-11 items-center gap-2 bg-white px-4 text-sm font-medium transition-colors duration-300"
-            >
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M2.5 13.5l1-3a5.5 5.5 0 1 1 2 2z" />
-              </svg>
-              {whatsapp ? "Or chat on WhatsApp" : "Or send a message"}
-            </a>
+            {whatsapp && (
+              <ButtonLink href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`} variant="light">
+                Chat on WhatsApp
+              </ButtonLink>
+            )}
           </div>
         </Reveal>
       </Container>

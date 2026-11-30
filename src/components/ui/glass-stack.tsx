@@ -7,7 +7,7 @@ import { CountUp, ease } from "@/components/motion";
 import { Grain } from "./grain";
 
 /**
- * The Orvo-style glass stack: frosted blue cards over a blurred photo.
+ * The glass stack: frosted navy cards over a blurred photo.
  * One big card (title, subtitle, thumbnail, two meta fields), then label/number rows.
  * Used for the advisor result and the enquiry summary.
  *
@@ -15,7 +15,7 @@ import { Grain } from "./grain";
  * lifts away and the new cards arrive one by one.
  */
 export function GlassPanel({
-  photo = "/photos/process-chart.jpg",
+  photo = "/photos/client-shop.jpg",
   className = "",
   stateKey = "default",
   children,
