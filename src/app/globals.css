@@ -2,7 +2,7 @@
 
 /*
  * DESIGN TOKENS — the single source of truth for colour, type and shape.
- * Approved design: https://claude.ai/artifact/6dAcQsjxCrDDz8vrkUE6aQ (Retell-style, white ground).
+ * Approved design: the design canvas Destine shared (Retell-style, white ground).
  * Use the Tailwind classes these create (bg-mist, text-navy, rounded-media ...).
  * Never type a hex colour inside a component. Need a new token? Ask Destine.
  */
