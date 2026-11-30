@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { motion } from "motion/react";
 import { ease } from "@/components/motion";
+import { Grain } from "@/components/ui";
 import { useRef, useState } from "react";
 import { formatNaira } from "@/lib/format";
 import type { Package } from "@/lib/types";
@@ -17,7 +17,8 @@ const shapes = {
 
 /**
  * The Retell row: one photo card per package (circle, rounded square, card running off
- * the right edge). Label above, glass pill for what it includes, white Enquire pill.
+ * the right edge). Label above, one glass pill for what it includes. Choosing happens
+ * in the Packages section below, so the photos carry no buttons.
  * On phones the row swipes (scroll-snap) and dots show which card is in view.
  * Owner: Destine (workstream A).
  */
@@ -61,7 +62,6 @@ export function PackageRow({ packages }: { packages: Package[] }) {
               <p className="text-muted mb-3 text-sm">
                 <span className="text-navy font-semibold">{pkg.name}</span>
                 &nbsp; from {formatNaira(pkg.startingPrice)}
-                {m.tag && <>&nbsp; · &nbsp;{m.tag}</>}
               </p>
               <div
                 className={`relative h-[260px] overflow-hidden sm:h-[340px] ${shapes[m.shape]} [transform:translateZ(0)]`}
@@ -78,30 +78,21 @@ export function PackageRow({ packages }: { packages: Package[] }) {
                     alt={m.alt}
                     fill
                     sizes="620px"
-                    className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+                    className="photo-grade object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
                     priority
                   />
                 </motion.div>
-                <div
-                  className={`absolute inset-y-0 flex flex-col items-center justify-between pt-[42%] pb-7 ${
-                    m.shape === "edge" ? "left-0 w-[300px] sm:w-[380px]" : "inset-x-0"
+                <Grain />
+                <motion.span
+                  className={`rounded-pill absolute bottom-7 -translate-x-1/2 bg-black/35 px-4 py-2 text-sm whitespace-nowrap text-white backdrop-blur-md ${
+                    m.shape === "edge" ? "left-[150px] sm:left-[190px]" : "left-1/2"
                   }`}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8, ease, delay: 0.9 + i * 0.12 }}
                 >
-                  <motion.span
-                    className="rounded-pill hidden bg-black/35 px-4 py-2 text-sm whitespace-nowrap text-white backdrop-blur-md sm:block"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, ease, delay: 0.9 + i * 0.12 }}
-                  >
-                    {m.short}
-                  </motion.span>
-                  <Link
-                    href={`/enquire?package=${pkg.slug}`}
-                    className="rounded-pill text-navy shadow-pill hover:bg-mist mt-auto bg-white px-5 py-3 text-sm font-medium transition-[transform,background-color] duration-300 hover:-translate-y-0.5 active:scale-95"
-                  >
-                    Enquire<span className="sr-only"> about {pkg.name}</span>
-                  </Link>
-                </div>
+                  {m.short}
+                </motion.span>
               </div>
             </motion.div>
           );

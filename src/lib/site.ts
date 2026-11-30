@@ -26,9 +26,4 @@ export const site = {
   },
 } as const;
 
-export const nav = [
-  { href: "/#packages", label: "Packages" },
-  { href: "/#compare", label: "Compare" },
-  { href: "/#advisor", label: "Find my package" },
-  { href: "/#faq", label: "FAQ" },
-] as const;
+export const nav = [{ href: "/#packages", label: "Packages" }] as const;

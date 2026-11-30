@@ -13,7 +13,6 @@ import {
   Select,
   Textarea,
 } from "@/components/ui";
-import { packageMedia } from "@/features/packages/media";
 import { bestPackageFor, budgetFlag } from "@/lib/budget";
 import { formatNaira } from "@/lib/format";
 import type { Package, PackageSlug } from "@/lib/types";
@@ -35,7 +34,6 @@ export function EnquiryForm({
   const amount = Number(budget);
   const flag = budget ? budgetFlag(amount, pkg, packages) : null;
   const fits = budget ? bestPackageFor(amount, packages) : null;
-  const lower = packages[packages.indexOf(pkg) - 1];
   const tooLow = !!budget && amount < pkg.startingPrice;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -83,23 +81,12 @@ export function EnquiryForm({
         <Reveal
           as="p"
           delay={0.2}
-          className="text-body mt-4 max-w-[440px] text-[17px] leading-relaxed"
+          className="text-body mt-4 max-w-[34ch] text-[17px] leading-relaxed"
         >
-          Tell us about your business and your budget. Melissa replies with an exact quote.
+          Melissa replies with your exact quote.
         </Reveal>
         <GlassPanel className="mt-10 h-[400px] max-w-[520px] sm:h-[440px]" stateKey={pkg.slug}>
-          <GlassCard
-            title={pkg.name}
-            subtitle="Your package"
-            thumb={packageMedia[pkg.slug].src}
-            meta={[
-              {
-                label: "Includes",
-                value: lower ? `${lower.name} + more` : (pkg.includes[0] ?? ""),
-              },
-              { label: "Final quote", value: "From Melissa" },
-            ]}
-          />
+          <GlassCard title={pkg.name} subtitle="Your package" />
           <GlassRow label="Starts from" amount={pkg.startingPrice} />
           {budget && <GlassRow label="Your budget" note={flagNote} amount={amount} />}
         </GlassPanel>
@@ -173,7 +160,7 @@ export function EnquiryForm({
               hint={
                 tooLow
                   ? undefined
-                  : (errors.budget || `Minimum ${formatNaira(pkg.startingPrice)} for ${pkg.name}`)
+                  : errors.budget || `Minimum ${formatNaira(pkg.startingPrice)} for ${pkg.name}`
               }
             >
               <Input
@@ -231,20 +218,37 @@ export function EnquiryForm({
               )}
             </AnimatePresence>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Your name" hint={errors.name}>
-                <Input name="name" autoComplete="name" placeholder="Ada Okafor" />
-              </Field>
-              <Field label="Business name" hint={errors.business}>
-                <Input name="business" autoComplete="organization" placeholder="Ada's Bakes" />
-              </Field>
-            </div>
-            <Field label="Phone, WhatsApp or email" hint={errors.contact}>
-              <Input name="contact" autoComplete="tel" placeholder="080…" />
+            <Field label="Your name" hint={errors.name}>
+              <Input name="name" autoComplete="name" placeholder="Ada Okafor" />
             </Field>
-            <Field label="About your project (optional)">
-              <Textarea name="message" placeholder="What are you launching, and when?" />
+            <Field label="Phone or WhatsApp" hint={errors.contact}>
+              <Input
+                name="contact"
+                autoComplete="tel"
+                inputMode="tel"
+                placeholder="0803 123 4567"
+              />
             </Field>
+            {/* Only what Melissa needs to reply is asked up front. */}
+            <details className="group border-line border-t pt-4">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
+                More details (optional)
+                <span
+                  aria-hidden="true"
+                  className="flex size-7 items-center justify-center rounded-full bg-white transition-transform duration-300 group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <div className="mt-3 flex flex-col gap-4">
+                <Field label="Business name">
+                  <Input name="business" autoComplete="organization" placeholder="Ada's Bakes" />
+                </Field>
+                <Field label="About your project">
+                  <Textarea name="message" placeholder="What are you launching, and when?" />
+                </Field>
+              </div>
+            </details>
 
             <Button type="submit" disabled={state === "sending" || tooLow} className="self-start">
               {state === "sending" ? "Sending…" : "Send enquiry"}
@@ -252,9 +256,6 @@ export function EnquiryForm({
             {state === "error" && (
               <p className="text-warn text-sm">Please check the fields above.</p>
             )}
-            <p className="text-muted text-[13px]">
-              Prices shown are starting prices. Melissa confirms the final quote.
-            </p>
           </motion.form>
         )}
       </AnimatePresence>

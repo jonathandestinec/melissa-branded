@@ -7,25 +7,24 @@ import type { PackageSlug } from "@/lib/types";
  */
 export const packageMedia: Record<
   PackageSlug,
-  { src: string; alt: string; shape: "circle" | "square" | "edge"; short: string; tag?: string }
+  { src: string; alt: string; shape: "circle" | "square" | "edge"; short: string }
 > = {
   starter: {
     src: "/photos/cards-orange.jpg",
     alt: "Blank business cards on an orange background",
     shape: "circle",
-    short: "Logo · colours · business card",
+    short: "Logo · colours · cards",
   },
   growth: {
     src: "/photos/process-chart.jpg",
     alt: "Blue process colour chart",
     shape: "square",
-    short: "+ style guide · social kit · flyer",
-    tag: "most picked",
+    short: "+ style guide · social kit",
   },
   premium: {
     src: "/photos/desk-card.jpg",
     alt: "Business card on a stone tray on a dark desk",
     shape: "edge",
-    short: "+ full identity · packaging · print",
+    short: "+ full identity · print",
   },
 };

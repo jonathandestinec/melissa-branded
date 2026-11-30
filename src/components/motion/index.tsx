@@ -120,23 +120,27 @@ export function StaggerItem({
  */
 export function SplitHeading({
   text,
+  muted,
   as = "h2",
   className,
   onLoad = false,
   delay = 0,
 }: {
   text: string;
+  /** Optional quieter second beat, shown in grey after `text`. */
+  muted?: string;
   as?: "h1" | "h2";
   className?: string;
   onLoad?: boolean;
   delay?: number;
 }) {
   const Tag = motion[as];
-  const words = text.split(" ");
+  const loud = text.split(" ");
+  const words = [...loud, ...(muted ? muted.split(" ") : [])];
   return (
     <Tag
       className={className}
-      aria-label={text}
+      aria-label={muted ? `${text} ${muted}` : text}
       initial="hidden"
       {...(onLoad
         ? { animate: "show" }
@@ -153,7 +157,7 @@ export function SplitHeading({
             className="inline-block overflow-hidden pb-[0.08em] align-bottom"
           >
             <motion.span
-              className="inline-block"
+              className={`inline-block ${i >= loud.length ? "text-muted" : ""}`}
               variants={{
                 hidden: { y: "105%" },
                 show: { y: 0, transition: { duration: 0.9, ease } },

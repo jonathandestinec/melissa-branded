@@ -55,6 +55,11 @@
   }
 }
 
+/* One shared grade for every photo, so stock and real work sit together. */
+@utility photo-grade {
+  filter: saturate(0.86) contrast(1.03) sepia(0.06);
+}
+
 /* Base rules live in @layer base so Tailwind classes (text-white etc.) can override them. */
 @layer base {
   html {

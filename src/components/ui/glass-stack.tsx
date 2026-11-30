@@ -4,6 +4,7 @@ import Image from "next/image";
 import { AnimatePresence, motion, useScroll, useTransform, type Variants } from "motion/react";
 import { useRef, type ReactNode } from "react";
 import { CountUp, ease } from "@/components/motion";
+import { Grain } from "./grain";
 
 /**
  * The Orvo-style glass stack: frosted blue cards over a blurred photo.
@@ -44,9 +45,10 @@ export function GlassPanel({
           alt=""
           fill
           sizes="(min-width: 1024px) 700px, 100vw"
-          className="object-cover blur-[2px]"
+          className="photo-grade object-cover blur-[2px]"
         />
       </motion.div>
+      <Grain />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={stateKey}

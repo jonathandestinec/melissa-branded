@@ -3,12 +3,11 @@ import { ButtonLink, Container } from "@/components/ui";
 import { nav, site } from "@/lib/site";
 import { Mark } from "./mark";
 import { HeaderShell } from "./header-shell";
-import { MobileMenu } from "./mobile-menu";
 
 export function Header() {
   return (
     <HeaderShell>
-      <Container className="relative flex h-[72px] items-center gap-10">
+      <Container className="relative flex h-[72px] items-center gap-5 sm:gap-8">
         <Link
           href="/"
           className="text-navy flex items-center gap-2.5 text-lg font-semibold tracking-tight whitespace-nowrap"
@@ -16,7 +15,8 @@ export function Header() {
           <Mark />
           {site.name}
         </Link>
-        <nav aria-label="Main" className="text-navy hidden flex-1 gap-8 text-[15px] md:flex">
+        {/* Logo, one link, one action: the page is short enough not to need more. */}
+        <nav aria-label="Main" className="text-navy ml-auto hidden gap-8 text-[15px] sm:flex">
           {nav.map((item) => (
             <Link
               key={item.href}
@@ -27,10 +27,9 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <ButtonLink href="/enquire">Enquire</ButtonLink>
-          <MobileMenu />
-        </div>
+        <ButtonLink href="/enquire" className="ml-auto sm:ml-0">
+          Enquire
+        </ButtonLink>
       </Container>
     </HeaderShell>
   );

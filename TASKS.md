@@ -209,7 +209,7 @@ Create branch feature/real-content, commit, push, open a PR into main with "Clos
 
 **Steps**
 
-1. On the live link, on a real phone: homepage (swipe the package cards), compare switcher, advisor, FAQ, enquiry form, `/admin`.
+1. On the live link, on a real phone: homepage (swipe the package cards), package tabs, advisor, FAQ, enquiry form, `/admin`.
 2. Fix small layout issues; post anything bigger in the group chat.
 3. Take the screenshots for the hand-in: each package, a below-budget enquiry note, an advisor reply, the Telegram alert, the dashboard after a price change.
 4. Paste the live link into WhatsApp to check the share preview shows the image.

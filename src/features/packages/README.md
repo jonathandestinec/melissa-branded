@@ -1,7 +1,7 @@
 # Workstream A: Packages and comparison table
 
 **Branch:** `feature/packages`
-**Files you own:** `src/features/packages/*`, `src/features/compare/*`
+**Files you own:** `src/features/packages/*` (photo row, package cards and tabs, and the folded comparison table)
 
 ## What it must do
 

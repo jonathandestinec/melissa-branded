@@ -40,7 +40,7 @@ export type Enquiry = EnquiryInput & {
 
 export type AdvisorInput = {
   budget: number;
-  businessSize: "solo" | "small" | "growing" | "established";
+  businessSize?: "solo" | "small" | "growing" | "established";
   businessType: string;
 };
 

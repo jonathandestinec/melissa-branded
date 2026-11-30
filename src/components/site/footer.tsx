@@ -10,13 +10,10 @@ export function Footer() {
       <Container>
         <div className="flex flex-wrap justify-between gap-6 text-[15px]">
           <span className="font-semibold">{site.name}</span>
-          <span className="text-body">
-            {contacts.length ? contacts.join(" · ") : "Contact details coming soon"}
-          </span>
+          {contacts.length > 0 && <span className="text-body">{contacts.join(" · ")}</span>}
         </div>
         <p className="text-muted mt-10 max-w-3xl font-mono text-[11px] leading-relaxed">
-          {site.name} is a branding, printing and creative studio. Prices shown are starting prices,
-          not final quotes. Your final quote depends on your project. Photos: Pexels.
+          Prices are starting prices. Melissa confirms your final quote. Photos: Pexels.
         </p>
       </Container>
     </footer>

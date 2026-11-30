@@ -20,7 +20,7 @@ ${list}
 
 The client says:
 - Budget: ${formatNaira(input.budget)}
-- Business size: ${input.businessSize}
+- Business size: ${input.businessSize ?? "not given"}
 - Business type: ${input.businessType}
 
 Rules:
