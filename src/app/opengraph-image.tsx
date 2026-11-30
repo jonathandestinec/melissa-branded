@@ -1,13 +1,36 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { site } from "@/lib/site";
 
-// Branded share image (1200x630, PNG) used by every page.
-// Swap the text mark for the real logo once the clean file arrives (public/brand/).
+// Branded share image (1200x630, PNG) used by every page. Matches the "Share image" board
+// on the design canvas: white ground, headline, the three package photo shapes.
 export const alt = `${site.name}: ${site.tagline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpengraphImage() {
+async function photo(name: string) {
+  const buf = await readFile(join(process.cwd(), "public/photos", name));
+  return `data:image/jpeg;base64,${buf.toString("base64")}`;
+}
+
+async function serif() {
+  const css = await fetch(
+    "https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400&text=" +
+      encodeURIComponent("See what your brand needs, and what it starts from"),
+  ).then((r) => r.text());
+  const url = css.match(/src: url\((.+?)\)/)?.[1];
+  return url ? fetch(url).then((r) => r.arrayBuffer()) : null;
+}
+
+export default async function OpengraphImage() {
+  const [a, b, c, font] = await Promise.all([
+    photo("cards-orange.jpg"),
+    photo("process-chart.jpg"),
+    photo("desk-card.jpg"),
+    serif().catch(() => null),
+  ]);
+
   return new ImageResponse(
     <div
       style={{
@@ -15,30 +38,66 @@ export default function OpengraphImage() {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        justifyContent: "space-between",
-        background: "#1b2a41",
-        color: "#ffffff",
-        padding: "72px 80px",
-        fontFamily: "sans-serif",
+        background: "#ffffff",
+        color: "#16213a",
+        padding: "56px 0 0 64px",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        <div style={{ width: 56, height: 56, borderRadius: 14, background: "#f2791c" }} />
-        <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: -1 }}>{site.name}</div>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-        <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>
-          Know what your brand needs before you name a budget.
+      <div
+        style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 26, fontWeight: 600 }}
+      >
+        <div
+          style={{
+            width: 30,
+            height: 30,
+            borderRadius: 8,
+            background: "#16213a",
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "flex-end",
+            padding: 5,
+          }}
+        >
+          <div style={{ width: 10, height: 10, borderRadius: 2, background: "#ef6c1a" }} />
         </div>
-        <div style={{ fontSize: 32, color: "#c9d3e3" }}>
-          Three clear packages · “Starts from” prices · Quick enquiry
-        </div>
+        {site.name}
       </div>
-      <div style={{ display: "flex", height: 10, width: "100%" }}>
-        <div style={{ flex: 3, background: "#1f6fd1" }} />
-        <div style={{ flex: 1, background: "#f2791c" }} />
+      <div
+        style={{
+          marginTop: 40,
+          fontSize: 64,
+          lineHeight: 1.05,
+          letterSpacing: -1.5,
+          maxWidth: 840,
+          fontFamily: font ? "Serif" : "serif",
+        }}
+      >
+        See what your brand needs, and what it starts from
+      </div>
+      <div style={{ display: "flex", gap: 20, marginTop: 40 }}>
+        <img
+          src={a}
+          width={220}
+          height={220}
+          style={{ borderRadius: 110, objectFit: "cover" }}
+          alt=""
+        />
+        <img
+          src={b}
+          width={280}
+          height={220}
+          style={{ borderRadius: 24, objectFit: "cover" }}
+          alt=""
+        />
+        <img
+          src={c}
+          width={600}
+          height={220}
+          style={{ borderRadius: "24px 0 0 24px", objectFit: "cover" }}
+          alt=""
+        />
       </div>
     </div>,
-    size,
+    { ...size, fonts: font ? [{ name: "Serif", data: font, weight: 400, style: "normal" }] : [] },
   );
 }

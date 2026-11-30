@@ -1,23 +1,23 @@
 import { Container } from "@/components/ui";
 import { site } from "@/lib/site";
 
-// Owner: workstream B (FAQ, contact and footer). Fill contact details from src/lib/site.ts.
+// Owner: Destine. Fill contact details in src/lib/site.ts when Melissa sends them.
 export function Footer() {
+  const c = site.contact;
+  const contacts = [c.phone, c.whatsapp, c.email, c.instagram, c.location].filter(Boolean);
   return (
-    <footer id="contact" className="bg-navy py-12 text-white/80">
-      <Container className="flex flex-col gap-6 sm:flex-row sm:justify-between">
-        <div>
-          <p className="font-display text-lg font-extrabold text-white">{site.name}</p>
-          <p className="mt-1 text-sm">{site.tagline}</p>
+    <footer id="contact" className="pt-16 pb-10">
+      <Container>
+        <div className="flex flex-wrap justify-between gap-6 text-[15px]">
+          <span className="font-semibold">{site.name}</span>
+          <span className="text-body">
+            {contacts.length ? contacts.join(" · ") : "Contact details coming soon"}
+          </span>
         </div>
-        <div className="text-sm">
-          {/* TODO(contact): phone, WhatsApp, email, Instagram, location */}
-          <p>Contact details coming soon.</p>
-        </div>
-      </Container>
-      <Container className="mt-8 text-xs text-white/50">
-        © {new Date().getFullYear()} {site.name}. Prices shown are starting prices, not final
-        quotes.
+        <p className="text-muted mt-10 max-w-3xl font-mono text-[11px] leading-relaxed">
+          {site.name} is a branding, printing and creative studio. Prices shown are starting prices,
+          not final quotes. Your final quote depends on your project. Photos: Pexels.
+        </p>
       </Container>
     </footer>
   );

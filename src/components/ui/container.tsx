@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Centred page width with the phone gutter. Wrap every section's content in this. */
+/** Page width with the side edge: 16px on phones, 64px on desktop. */
 export function Container({
   children,
   className = "",
@@ -8,5 +8,9 @@ export function Container({
   children: ReactNode;
   className?: string;
 }) {
-  return <div className={`mx-auto w-full max-w-6xl px-4 sm:px-6 ${className}`}>{children}</div>;
+  return (
+    <div className={`mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-16 ${className}`}>
+      {children}
+    </div>
+  );
 }

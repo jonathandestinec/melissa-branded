@@ -1,62 +1,147 @@
 "use client";
 
 import { useState } from "react";
-import { Button, ButtonLink, Field, Input, Select } from "@/components/ui";
-import type { AdvisorReply } from "@/lib/types";
+import {
+  Button,
+  ButtonLink,
+  Field,
+  GlassCard,
+  GlassPanel,
+  GlassRow,
+  Input,
+  Select,
+} from "@/components/ui";
+import { packageMedia } from "@/features/packages/media";
+import { formatNaira } from "@/lib/format";
+import type { AdvisorReply, Package } from "@/lib/types";
 
-// Owner: workstream E. TODO(E): make this feel like a short conversation, one question at a time.
-export function AdvisorWidget() {
+const sizes = {
+  solo: "Just me",
+  small: "Small, 2–10 people",
+  growing: "Growing, 11–50",
+  established: "Established, 50+",
+} as const;
+
+type Asked = { budget: number; businessSize: keyof typeof sizes; businessType: string };
+
+// Owner: Destine (workstream E). Left: three questions. Right: the answer as a glass stack.
+export function AdvisorWidget({ packages }: { packages: Package[] }) {
   const [reply, setReply] = useState<AdvisorReply | null>(null);
+  const [asked, setAsked] = useState<Asked | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
-    const body = Object.fromEntries(new FormData(e.currentTarget));
+    setError("");
+    const form = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const body: Asked = {
+      budget: Number(form.budget.replace(/\D/g, "")),
+      businessSize: form.businessSize as Asked["businessSize"],
+      businessType: form.businessType,
+    };
     const res = await fetch("/api/advisor", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    setReply(res.ok ? await res.json() : null);
+    if (res.ok) {
+      setReply(await res.json());
+      setAsked(body);
+    } else {
+      setError("Please fill in all three answers.");
+    }
     setLoading(false);
   }
 
-  return (
-    <div className="rounded-card bg-paper text-ink grid gap-8 p-6 md:grid-cols-2">
-      <form onSubmit={onSubmit} className="space-y-4">
-        <Field label="What's your budget? (₦)">
-          <Input name="budget" inputMode="numeric" required placeholder="e.g. 100000" />
-        </Field>
-        <Field label="How big is your business?">
-          <Select name="businessSize" defaultValue="small">
-            <option value="solo">Just me</option>
-            <option value="small">Small (2–10 people)</option>
-            <option value="growing">Growing (11–50)</option>
-            <option value="established">Established (50+)</option>
-          </Select>
-        </Field>
-        <Field label="What kind of business?">
-          <Input name="businessType" required placeholder="e.g. bakery, fashion, church, school" />
-        </Field>
-        <Button type="submit" disabled={loading}>
-          {loading ? "Thinking…" : "Suggest a package"}
-        </Button>
-      </form>
+  const pkg = packages.find((p) => p.slug === reply?.suggested);
+  const cheapest = packages[0];
 
-      <div aria-live="polite" className="rounded-card bg-mist p-5">
-        {reply ? (
+  return (
+    <div className="flex flex-col gap-12 lg:flex-row lg:items-center lg:gap-16">
+      <div className="min-w-0 flex-1">
+        <h2 className="text-[34px] leading-[1.1] sm:text-5xl">Not sure which fits?</h2>
+        <p className="text-body mt-4 max-w-[440px] text-[17px] leading-relaxed">
+          Tell the advisor your budget and business. It suggests a package and says honestly what
+          your budget covers.
+        </p>
+        <form onSubmit={onSubmit} className="mt-8 grid max-w-[480px] gap-4">
+          <Field label="Your budget (₦)">
+            <Input name="budget" inputMode="numeric" required placeholder="e.g. 80000" />
+          </Field>
+          <Field label="How big is your business?">
+            <Select name="businessSize" defaultValue="small">
+              {Object.entries(sizes).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="What kind of business?">
+            <Input name="businessType" required placeholder="e.g. bakery, fashion, school" />
+          </Field>
+          <Button type="submit" variant="dark" disabled={loading} className="justify-self-start">
+            {loading ? "Thinking…" : "Suggest a package"}
+          </Button>
+          {error && <p className="text-warn text-sm">{error}</p>}
+        </form>
+      </div>
+
+      <div className="min-w-0 lg:w-[600px] lg:flex-none" aria-live="polite">
+        <GlassPanel className="h-[440px] sm:h-[520px]">
+          {!reply || !asked ? (
+            <>
+              <GlassCard title="Package advisor" subtitle="Your suggestion appears here" />
+              <GlassRow
+                label="Packages start from"
+                value={formatNaira(cheapest?.startingPrice ?? 0)}
+              />
+            </>
+          ) : pkg ? (
+            <>
+              <GlassCard
+                title={pkg.name}
+                subtitle="Suggested for your budget"
+                thumb={packageMedia[pkg.slug].src}
+                meta={[
+                  { label: "Business", value: asked.businessType },
+                  { label: "Size", value: sizes[asked.businessSize] },
+                ]}
+              />
+              <GlassRow
+                label="Your budget"
+                note={`fits ${pkg.name}`}
+                value={formatNaira(asked.budget)}
+              />
+              <GlassRow label="Starts from" value={formatNaira(pkg.startingPrice)} />
+            </>
+          ) : (
+            <>
+              <GlassCard title="A first step" subtitle="Your budget is below our packages" />
+              <GlassRow label="Your budget" value={formatNaira(asked.budget)} />
+              <GlassRow
+                label={`${cheapest.name} from`}
+                value={formatNaira(cheapest.startingPrice)}
+              />
+            </>
+          )}
+        </GlassPanel>
+        {reply && (
           <>
-            <p>{reply.message}</p>
-            <ButtonLink
-              href={`/enquire${reply.suggested ? `?package=${reply.suggested}` : ""}`}
-              className="mt-4"
-            >
-              Enquire now
-            </ButtonLink>
+            <p className="text-body mt-5 max-w-[560px] text-base leading-relaxed">
+              “{reply.message}”
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <ButtonLink href={`/enquire${pkg ? `?package=${pkg.slug}` : ""}`}>
+                {pkg ? `Enquire about ${pkg.name}` : "Send an enquiry"}
+              </ButtonLink>
+              <Button variant="soft" onClick={() => setReply(null)}>
+                Ask again
+              </Button>
+            </div>
           </>
-        ) : (
-          <p className="text-muted">Your suggestion will appear here.</p>
         )}
       </div>
     </div>

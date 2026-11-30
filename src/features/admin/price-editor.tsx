@@ -36,7 +36,7 @@ export function PriceEditor({ packages }: { packages: Package[] }) {
             <Field label={`${p.name}: starts from (₦)`} hint={status[p.slug]}>
               <Input name="startingPrice" inputMode="numeric" defaultValue={p.startingPrice} />
             </Field>
-            <Button type="submit" variant="secondary">
+            <Button type="submit" variant="soft">
               Save
             </Button>
           </form>
