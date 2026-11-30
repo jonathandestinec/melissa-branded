@@ -75,7 +75,7 @@ export function EnquiryForm({
         <SplitHeading
           as="h1"
           onLoad
-          text="Start your enquiry"
+          text="Tell us what you need"
           className="text-[38px] leading-[1.06] sm:text-[56px]"
         />
         <Reveal
@@ -83,7 +83,7 @@ export function EnquiryForm({
           delay={0.2}
           className="text-body mt-4 max-w-[34ch] text-[17px] leading-relaxed"
         >
-          Melissa replies with your exact quote.
+          Melissa will reply with your exact quote.
         </Reveal>
         <GlassPanel className="mt-10 h-[400px] max-w-[520px] sm:h-[440px]" stateKey={pkg.slug}>
           <GlassCard title={pkg.name} subtitle="Your package" />
@@ -127,8 +127,8 @@ export function EnquiryForm({
                 />
               </svg>
             </motion.span>
-            <h2 className="text-3xl">Thank you, your enquiry is in.</h2>
-            <p className="text-body mt-3">Melissa will get back to you with a quote soon.</p>
+            <h2 className="text-3xl">Thanks, Melissa has your enquiry.</h2>
+            <p className="text-body mt-3">She&apos;ll message you soon with your exact quote.</p>
           </motion.div>
         ) : (
           <motion.form
@@ -160,7 +160,7 @@ export function EnquiryForm({
               hint={
                 tooLow
                   ? undefined
-                  : errors.budget || `Minimum ${formatNaira(pkg.startingPrice)} for ${pkg.name}`
+                  : errors.budget || `At least ${formatNaira(pkg.startingPrice)} for ${pkg.name}`
               }
             >
               <Input
@@ -254,7 +254,7 @@ export function EnquiryForm({
               {state === "sending" ? "Sending…" : "Send enquiry"}
             </Button>
             {state === "error" && (
-              <p className="text-warn text-sm">Please check the fields above.</p>
+              <p className="text-warn text-sm">Please check the fields marked above.</p>
             )}
           </motion.form>
         )}

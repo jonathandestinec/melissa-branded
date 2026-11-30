@@ -56,7 +56,7 @@ export function AdvisorWidget({ packages }: { packages: Package[] }) {
           delay={0.15}
           className="text-body mt-4 max-w-[34ch] text-[17px] leading-relaxed"
         >
-          Tell us your budget. We&apos;ll point you to a package.
+          Tell us your budget and what you sell. We&apos;ll suggest one.
         </Reveal>
         <Reveal delay={0.25}>
           <form onSubmit={onSubmit} className="mt-9 grid max-w-[420px] gap-4">
