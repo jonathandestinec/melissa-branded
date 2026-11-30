@@ -1,0 +1,6 @@
+# Destine reviews every change. Shared foundations especially:
+* @jonathandestinec
+/src/lib/types.ts @jonathandestinec
+/src/app/globals.css @jonathandestinec
+/src/components/ui/ @jonathandestinec
+/db/ @jonathandestinec

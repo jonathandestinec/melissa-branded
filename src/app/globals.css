@@ -1,26 +1,62 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * DESIGN TOKENS — the single source of truth for colour, type and shape.
+ * Use the Tailwind classes these create (bg-navy, text-ink, text-accent, rounded-card ...).
+ * Never type a hex colour inside a component. Need a new token? Ask Destine.
+ *
+ * Colours are approximations from the logo photo (navy/charcoal, blue, orange on white).
+ * They will be re-sampled from the clean logo file when it arrives.
+ */
+@theme {
+  /* Brand */
+  --color-navy: #1b2a41;        /* primary: headers, footer, dark sections */
+  --color-charcoal: #2e3138;    /* body text on light backgrounds */
+  --color-blue: #1f6fd1;        /* links, focus rings, secondary actions */
+  --color-blue-soft: #e8f1fc;   /* tinted panels */
+  --color-orange: #f2791c;      /* the one call-to-action colour: Enquire buttons */
+  --color-orange-dark: #d4650f; /* CTA hover */
+
+  /* Neutrals */
+  --color-paper: #ffffff;       /* page background */
+  --color-mist: #f5f6f8;        /* alternate section background */
+  --color-line: #e3e6eb;        /* borders, dividers */
+  --color-ink: #2e3138;         /* = charcoal, for text */
+  --color-muted: #6b7280;       /* secondary text */
+
+  /* Status (budget flags, enquiry status) */
+  --color-ok: #1e8e5a;
+  --color-warn: #b7791f;
+  --color-bad: #c2410c;
+
+  /* Type (fonts are loaded in src/app/layout.tsx) */
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+
+  /* Shape */
+  --radius-card: 1rem;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgb(27 42 65 / 0.06), 0 8px 24px rgb(27 42 65 / 0.06);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  color: var(--color-navy);
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
 }
