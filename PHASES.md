@@ -4,7 +4,7 @@ We build in phases. **Finish a phase before starting the next one.** Each phase 
 
 ## Where we are
 
-**Current phase:** 1. Design system
+**Current phase:** 2. Core site (design system done, PR open). Who does what: [TASKS.md](TASKS.md)
 **Last updated:** Mon 30 Nov 2026, by Destine
 
 ---
@@ -94,6 +94,12 @@ In progress: what's half-done, and on which branch
 Next: the very next step
 Blockers: anything you're waiting on
 ```
+
+### Mon 30 Nov, 22:30 · Destine · Phase 1 → 2
+Done: approved design built into the site on `feature/design-system` (tokens, fonts, hero package row, compare, advisor glass stack, FAQ, closing card, enquiry page, share images, phone menu). TASKS.md splits the rest between the two teammates.
+In progress: PR for `feature/design-system` waiting for Destine's merge.
+Next: teammates start TASKS.md 1.1 (Telegram) and 2.1 (dashboard) from `main` once it is merged.
+Blockers: clean logo, real packages/prices and contact details from Melissa; Neon `DATABASE_URL`.
 
 ### Mon 30 Nov, 16:20 · Destine · Phase 0 → 1
 Done: Phase 0 scaffold pushed to `main`. Issues #1 to #7 created.

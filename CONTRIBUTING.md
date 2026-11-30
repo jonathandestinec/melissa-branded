@@ -4,6 +4,8 @@ Three people write code (site build, automation, design) over three days. These 
 
 ## 1. Pick up your task
 
+**Start with [TASKS.md](TASKS.md):** your tasks, branch names, steps and a prompt to paste into Claude.
+
 Read [PHASES.md](PHASES.md): check the current phase and the latest handoff log entry. Then find your workstream's issue on GitHub (they're grouped by phase milestone), assign yourself, and read the README in your feature folder.
 
 **When you stop working**, add a handoff log entry to PHASES.md (done, in progress, next, blockers) and push it. That's how the next person picks up.
