@@ -56,15 +56,15 @@ export function AdvisorWidget({ packages }: { packages: Package[] }) {
           delay={0.15}
           className="text-body mt-4 max-w-[34ch] text-[17px] leading-relaxed"
         >
-          Tell us your budget and what you sell. We&apos;ll suggest one.
+          Tell us about your business. We&apos;ll suggest the right package.
         </Reveal>
         <Reveal delay={0.25}>
           <form onSubmit={onSubmit} className="mt-9 grid max-w-[420px] gap-4">
-            <Field label="Your budget (₦)">
-              <Input name="budget" inputMode="numeric" required placeholder="e.g. 80,000" />
-            </Field>
             <Field label="What do you sell?">
               <Input name="businessType" required placeholder="e.g. cakes, clothes, school fees" />
+            </Field>
+            <Field label="Your budget (₦)">
+              <Input name="budget" inputMode="numeric" required placeholder="e.g. 80,000" />
             </Field>
             <Button type="submit" variant="dark" disabled={loading} className="justify-self-start">
               {loading ? "Thinking…" : "Suggest a package"}

@@ -75,7 +75,7 @@ export function EnquiryForm({
         <SplitHeading
           as="h1"
           onLoad
-          text="Tell us what you need"
+          text="Tell us about your business"
           className="text-[38px] leading-[1.06] sm:text-[56px]"
         />
         <Reveal
@@ -83,7 +83,7 @@ export function EnquiryForm({
           delay={0.2}
           className="text-body mt-4 max-w-[34ch] text-[17px] leading-relaxed"
         >
-          Melissa will reply with your exact quote.
+          Melissa will get back to you with ideas and your exact quote.
         </Reveal>
         <GlassPanel className="mt-10 h-[400px] max-w-[520px] sm:h-[440px]" stateKey={pkg.slug}>
           <GlassCard title={pkg.name} subtitle="Your package" />
@@ -128,7 +128,7 @@ export function EnquiryForm({
               </svg>
             </motion.span>
             <h2 className="text-3xl">Thanks, Melissa has your enquiry.</h2>
-            <p className="text-body mt-3">She&apos;ll message you soon with your exact quote.</p>
+            <p className="text-body mt-3">She&apos;ll be in touch soon to talk about your brand.</p>
           </motion.div>
         ) : (
           <motion.form

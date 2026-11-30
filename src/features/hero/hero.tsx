@@ -97,16 +97,16 @@ export function Hero({ packages }: { packages: Package[] }) {
         as="h1"
         onLoad
         delay={0.1}
-        text="Your brand,"
-        muted="clearly priced."
-        className="mt-5 max-w-[540px] pr-4 text-[48px] leading-[1.02] tracking-[-0.025em] sm:text-[76px]"
+        text="Your business,"
+        muted="beautifully branded."
+        className="mt-5 max-w-[720px] pr-4 text-[40px] leading-[1.04] tracking-[-0.025em] sm:text-[76px]"
       />
       <Reveal
         delay={0.3}
         className="mt-6 flex flex-col gap-5 pr-4 sm:flex-row sm:items-center sm:gap-7"
       >
-        <p className="text-body max-w-[46ch] text-[17px] leading-normal">
-          Three simple packages, each with an honest starting price.
+        <p className="text-body max-w-[52ch] text-[17px] leading-normal">
+          Logos, print and social designs that make customers trust you on sight.
         </p>
         <ButtonLink href="/#packages" variant="dark" className="self-start sm:self-auto">
           See the packages

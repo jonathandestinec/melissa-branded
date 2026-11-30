@@ -15,11 +15,11 @@ export function ClosingCta() {
         >
           <div className="min-w-0 flex-1">
             <SplitHeading
-              text="Ready when you are."
+              text="Let’s build your brand."
               className="max-w-[520px] text-[34px] leading-[1.05] text-white sm:text-[56px]"
             />
             <p className="mt-4 max-w-[34ch] text-[17px] text-[#c3cad8]">
-              Choose a package and Melissa will send your exact quote.
+              Tell Melissa about your business, and she’ll take it from there.
             </p>
             <ButtonLink href="/enquire" className="mt-8">
               Start an enquiry
