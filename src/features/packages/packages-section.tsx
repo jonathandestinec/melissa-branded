@@ -14,7 +14,7 @@ export function PackagesSection({ packages }: { packages: Package[] }) {
     <Section
       id="packages"
       title="Pick your package"
-      intro="Each one includes everything in the one before it."
+      intro="Start with the essentials, or go all in. Each one builds on the last."
     >
       <Stagger gap={0.12} className="mt-14 hidden gap-5 lg:grid lg:grid-cols-3">
         {packages.map((pkg, i) => (

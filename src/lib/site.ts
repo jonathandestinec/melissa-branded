@@ -6,7 +6,7 @@ export const site = {
   name: "Melissa Branded",
   tagline: "Branding, printing and creative solutions",
   description:
-    "Branding and printing with clear starting prices. Pick a package, check your budget, and get an exact quote from Melissa.",
+    "Melissa Branded designs logos, print and social media that help small businesses look professional. Simple packages with clear starting prices.",
   // Live URL for share previews. On Vercel it falls back to the production domain
   // automatically; set NEXT_PUBLIC_SITE_URL to override (e.g. a custom domain).
   url:

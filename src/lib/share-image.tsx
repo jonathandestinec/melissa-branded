@@ -27,9 +27,7 @@ async function serif(text: string) {
   return url ? fetch(url).then((r) => r.arrayBuffer()) : null;
 }
 
-export async function renderShareImage(
-  headline = "See what your brand needs, and what it starts from",
-) {
+export async function renderShareImage(headline = "Your business, beautifully branded.") {
   const [a, b, c, font] = await Promise.all([
     photo("cards-orange.jpg"),
     photo("process-chart.jpg"),
