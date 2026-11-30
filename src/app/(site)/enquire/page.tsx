@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Container } from "@/components/ui";
 import { EnquiryForm } from "@/features/enquiry/enquiry-form";
 import { getPackages } from "@/lib/packages";
@@ -6,10 +7,15 @@ import type { PackageSlug } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
+const title = "Start your enquiry";
+const description =
+  "Tell Melissa Branded about your project and budget. She replies with an exact quote.";
+
 export const metadata: Metadata = {
-  title: "Enquire",
-  description:
-    "Tell Melissa Branded about your project and budget. She replies with an exact quote.",
+  title,
+  description,
+  openGraph: { type: "website", url: "/enquire", title, description },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default async function EnquirePage({
@@ -22,14 +28,11 @@ export default async function EnquirePage({
   const initial = packages.find((p) => p.slug === chosen)?.slug ?? packages[0]?.slug;
 
   return (
-    <section className="py-16">
-      <Container className="max-w-2xl">
-        <h1 className="text-3xl font-extrabold sm:text-4xl">Start your enquiry</h1>
-        <p className="text-muted mt-3">
-          Tell us about your business and your budget. Melissa will reply with an exact quote.
-        </p>
-        <EnquiryForm packages={packages} initialPackage={initial as PackageSlug} />
-      </Container>
-    </section>
+    <Container className="pt-10 pb-24 sm:pt-16">
+      <Link href="/#packages" className="text-body hover:text-blue text-[15px]">
+        ← Back to packages
+      </Link>
+      <EnquiryForm packages={packages} initialPackage={initial as PackageSlug} />
+    </Container>
   );
 }

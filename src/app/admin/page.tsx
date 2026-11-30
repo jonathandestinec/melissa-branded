@@ -12,23 +12,23 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage() {
   const [packages, enquiries] = await Promise.all([getPackages(), listEnquiries()]);
   return (
-    <Container className="space-y-10 py-10">
+    <Container className="space-y-12 py-12">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-extrabold">Dashboard</h1>
+        <h1 className="text-[40px] leading-tight">Dashboard</h1>
         <LogoutButton />
       </div>
       {!hasDatabase && (
-        <p className="rounded-card bg-warn/10 text-warn p-4 text-sm">
+        <p className="rounded-card bg-orange-soft text-warn p-4 text-sm">
           No database connected: showing sample prices and no enquiries. Set DATABASE_URL in
           .env.local.
         </p>
       )}
       <section>
-        <h2 className="mb-4 text-xl font-bold">Starting prices</h2>
+        <h2 className="mb-4 text-[28px] leading-tight">Starting prices</h2>
         <PriceEditor packages={packages} />
       </section>
       <section>
-        <h2 className="mb-4 text-xl font-bold">Enquiries</h2>
+        <h2 className="mb-4 text-[28px] leading-tight">Enquiries</h2>
         <EnquiriesTable enquiries={enquiries} packages={packages} />
       </section>
     </Container>

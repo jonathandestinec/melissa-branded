@@ -1,11 +1,10 @@
 import type { BudgetFlag, EnquiryStatus } from "@/lib/types";
 
 const tones = {
-  neutral: "bg-mist text-charcoal",
-  blue: "bg-blue-soft text-blue",
-  ok: "bg-ok/10 text-ok",
-  warn: "bg-warn/10 text-warn",
-  bad: "bg-bad/10 text-bad",
+  neutral: "bg-stock text-body",
+  blue: "bg-blue-soft text-[#133f80]",
+  ok: "bg-ok-soft text-ok",
+  warn: "bg-orange-soft text-warn",
 };
 
 export function Badge({
@@ -16,14 +15,16 @@ export function Badge({
   children: string;
 }) {
   return (
-    <span className={`rounded-pill inline-flex px-2.5 py-0.5 text-xs font-semibold ${tones[tone]}`}>
+    <span
+      className={`rounded-pill inline-flex px-3 py-1 text-[13px] font-semibold capitalize ${tones[tone]}`}
+    >
       {children}
     </span>
   );
 }
 
 const flagTone: Record<BudgetFlag, keyof typeof tones> = {
-  below: "bad",
+  below: "warn",
   within: "ok",
   above: "blue",
 };

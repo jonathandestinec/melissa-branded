@@ -1,23 +1,31 @@
 import Link from "next/link";
 import { ButtonLink, Container } from "@/components/ui";
 import { nav, site } from "@/lib/site";
+import { Mark } from "./mark";
+import { MobileMenu } from "./mobile-menu";
 
-// TODO(design): replace the text mark with the logo from public/brand/ when the clean file arrives.
 export function Header() {
   return (
-    <header className="border-line bg-paper/90 sticky top-0 z-40 border-b backdrop-blur">
-      <Container className="flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="font-display text-navy text-lg font-extrabold">
+    <header className="bg-paper/90 sticky top-0 z-40 backdrop-blur">
+      <Container className="relative flex h-[72px] items-center gap-10">
+        <Link
+          href="/"
+          className="text-navy flex items-center gap-2.5 text-lg font-semibold tracking-tight whitespace-nowrap"
+        >
+          <Mark />
           {site.name}
         </Link>
-        <nav className="text-charcoal hidden items-center gap-6 text-sm font-medium md:flex">
+        <nav aria-label="Main" className="text-navy hidden flex-1 gap-8 text-[15px] md:flex">
           {nav.map((item) => (
             <Link key={item.href} href={item.href} className="hover:text-blue">
               {item.label}
             </Link>
           ))}
         </nav>
-        <ButtonLink href="/enquire">Enquire</ButtonLink>
+        <div className="ml-auto flex items-center gap-2">
+          <ButtonLink href="/enquire">Enquire</ButtonLink>
+          <MobileMenu />
+        </div>
       </Container>
     </header>
   );

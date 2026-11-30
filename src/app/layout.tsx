@@ -1,15 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Geist_Mono, Host_Grotesk, Source_Serif_4 } from "next/font/google";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-// Placeholder type pairing until the design session. Change fonts here only.
-const body = Plus_Jakarta_Sans({ variable: "--font-body", subsets: ["latin"] });
-const heading = Plus_Jakarta_Sans({
+// Approved type: Source Serif 4 for headlines, Host Grotesk for everything else,
+// Geist Mono for tiny caps labels. Change fonts here only.
+const heading = Source_Serif_4({
   variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["700", "800"],
+  axes: ["opsz"],
 });
+const body = Host_Grotesk({ variable: "--font-body", subsets: ["latin"] });
+const label = Geist_Mono({ variable: "--font-label", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -33,12 +35,12 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#1b2a41" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${body.variable} ${heading.variable}`}>{children}</body>
+      <body className={`${body.variable} ${heading.variable} ${label.variable}`}>{children}</body>
     </html>
   );
 }
