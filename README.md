@@ -12,7 +12,8 @@ Group project, due **Thursday 3 December 2026**. Package names (Starter, Growth,
 
 ## Start here
 
-1. **[TASKS.md](TASKS.md)**: who does what, with steps and a ready-to-paste Claude prompt for each task.
+1. **[TASKS.md](TASKS.md)**: who does what, with steps and a ready-to-paste prompt for each task.
+1. **[AGENTS.md](AGENTS.md)**: rules every coding agent must follow in this repo.
 1. **[PHASES.md](PHASES.md)**: which phase we're in, and the handoff log of where the last person stopped.
 2. Your workstream's README (table below).
 3. [CONTRIBUTING.md](CONTRIBUTING.md): branches and pull requests.

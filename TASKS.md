@@ -1,6 +1,6 @@
 # Tasks for the team
 
-Destine built the scaffold, the design and the whole site skeleton. What's left is split between **two teammates**. Each task is small, has its own branch, and comes with a prompt you can paste into Claude.
+Destine built the scaffold, the design and the whole site skeleton. What's left is split between **two teammates**. Each task is small, has its own branch, and comes with a prompt you can paste into your coding agent.
 
 **Due: Thursday 3 Dec.** The tutor grades on whether it **works** and whether it **solves Melissa's problem**: clients name budgets that are too low for the branding they want. Every task below serves that.
 
@@ -15,8 +15,8 @@ Destine built the scaffold, the design and the whole site skeleton. What's left 
    npm run dev          # open http://localhost:3000
    ```
    It runs with an empty `.env.local` (sample prices, no database, alerts printed in the terminal).
-2. Read `CONTRIBUTING.md` (branches, PRs) and look at the approved design: https://claude.ai/artifact/6dAcQsjxCrDDz8vrkUE6aQ
-3. Open Claude Code in the repo folder and paste your task's prompt.
+2. Read `CONTRIBUTING.md` (branches, PRs) and look at the approved design: the design canvas (link from Destine)
+3. Open your coding agent in the repo folder and paste your task's prompt. It must follow `AGENTS.md`: nothing it writes may name the agent or any AI tool.
 
 **Rules that apply to every task**
 
@@ -44,10 +44,10 @@ Destine built the scaffold, the design and the whole site skeleton. What's left 
 
 **Done when:** the alert arrives within a few seconds; a below-budget enquiry is clearly marked; with the two env vars removed the form still sends; `npm run check` passes.
 
-<details><summary><b>Prompt for Claude</b></summary>
+<details><summary><b>Prompt for your agent</b></summary>
 
 ```
-Read CLAUDE.md if present, CONTRIBUTING.md, TASKS.md (task 1.1) and src/lib/telegram.ts.
+Read AGENTS.md, CONTRIBUTING.md, TASKS.md (task 1.1) and src/lib/telegram.ts.
 Task: finish the Telegram alert that tells Melissa about every new enquiry.
 - Keep the sendEnquiryAlert signature; it is called from src/app/api/enquiries/route.ts.
 - Rewrite buildAlertText so the first two lines work on a phone lock screen:
@@ -75,10 +75,10 @@ The form and budget check are built. This task proves the full path works: form 
 
 **Done when:** all 3 enquiries show in the dashboard with the right flag and the alert arrived; a below-budget person can still send; errors show under the right field.
 
-<details><summary><b>Prompt for Claude</b></summary>
+<details><summary><b>Prompt for your agent</b></summary>
 
 ```
-Read CONTRIBUTING.md, TASKS.md (task 1.2), src/features/enquiry/enquiry-form.tsx,
+Read AGENTS.md, CONTRIBUTING.md, TASKS.md (task 1.2), src/features/enquiry/enquiry-form.tsx,
 src/app/api/enquiries/route.ts, src/lib/enquiries.ts, src/lib/budget.ts and db/schema.sql.
 Task: make sure an enquiry goes form -> Neon database -> Telegram alert -> admin dashboard.
 - DATABASE_URL is in .env.local. If the tables are missing, tell me to run db/schema.sql and db/seed.sql in the Neon SQL editor (don't run anything destructive yourself).
@@ -107,10 +107,10 @@ The UI and a rule-based fallback already work. This task turns on Gemini and mak
 
 **Done when:** a low budget gets a kind, honest answer with a smaller first step; it never gives a final price or discount; with no key or a slow Gemini the fallback answers; `npm run check` passes.
 
-<details><summary><b>Prompt for Claude</b></summary>
+<details><summary><b>Prompt for your agent</b></summary>
 
 ```
-Read CONTRIBUTING.md, TASKS.md (task 1.3), everything in src/features/advisor/,
+Read AGENTS.md, CONTRIBUTING.md, TASKS.md (task 1.3), everything in src/features/advisor/,
 src/app/api/advisor/route.ts and src/lib/budget.ts.
 Task: finish the Gemini package advisor. GEMINI_API_KEY is in .env.local.
 - Keep the AdvisorReply contract in src/lib/types.ts.
@@ -145,12 +145,12 @@ Melissa logs in at `/admin`, changes her starting prices (the site and advisor u
 
 **Done when:** a price change asks "Change Growth from ₦150,000 to ₦170,000?" and shows "Saved", and the homepage shows the new price; enquiries show as cards on a phone and can be filtered by status; a below-budget count is visible at the top.
 
-<details><summary><b>Prompt for Claude</b></summary>
+<details><summary><b>Prompt for your agent</b></summary>
 
 ```
-Read CONTRIBUTING.md, TASKS.md (task 2.1), src/features/admin/*, src/app/admin/*,
+Read AGENTS.md, CONTRIBUTING.md, TASKS.md (task 2.1), src/features/admin/*, src/app/admin/*,
 src/app/api/admin/*, src/components/ui/* and src/app/globals.css.
-Design reference (status pills, cards): https://claude.ai/artifact/6dAcQsjxCrDDz8vrkUE6aQ, "Components" board.
+Design reference (status pills, cards): the design canvas (link from Destine), "Components" board.
 Task: make the admin dashboard good for the studio owner on her phone.
 - Top: 3 small stat cards: new enquiries, below-budget enquiries, total this week.
 - Price editor: format with commas while typing, confirm before saving
@@ -182,10 +182,10 @@ Melissa sends (via Destine): services per package, starting prices, contact deta
 
 **Done when:** no "coming soon", "TODO" or sample text shows on the site; WhatsApp opens a chat; the share image shows her logo.
 
-<details><summary><b>Prompt for Claude</b></summary>
+<details><summary><b>Prompt for your agent</b></summary>
 
 ```
-Read CONTRIBUTING.md, TASKS.md (task 2.2), src/lib/site.ts, src/components/site/*,
+Read AGENTS.md, CONTRIBUTING.md, TASKS.md (task 2.2), src/lib/site.ts, src/components/site/*,
 src/features/faq/*, src/lib/sample-data.ts, db/seed.sql and src/lib/share-image.tsx.
 Task: put Melissa's real content into the site. Here is what she sent:
 <PASTE her contact details, FAQ answers, package names/deliverables/starting prices here>
@@ -216,10 +216,10 @@ Create branch feature/real-content, commit, push, open a PR into main with "Clos
 
 **Done when:** nothing scrolls sideways, every button is easy to tap, and the screenshots are in the group folder.
 
-<details><summary><b>Prompt for Claude</b></summary>
+<details><summary><b>Prompt for your agent</b></summary>
 
 ```
-Read CONTRIBUTING.md and TASKS.md (task 2.3). Start the dev server and use Playwright to
+Read AGENTS.md, CONTRIBUTING.md and TASKS.md (task 2.3). Start the dev server and use Playwright to
 screenshot /, /enquire?package=growth, /admin/login at 375x812 and 1440x900 (full page).
 Look at each screenshot and list layout problems: horizontal scroll, text overlapping,
 tap targets under 44px, cut-off text, low contrast. Fix the small ones using design tokens
