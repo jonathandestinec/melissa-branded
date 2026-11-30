@@ -14,7 +14,7 @@ export const faqs: { q: string; a: string }[] = [
     a: "Yes. Many clients start with Starter and move up as the business grows. What you already paid for carries forward.",
   },
   {
-    q: "My budget is below the Starter price. Can you still help?",
-    a: "Tell us your budget in the enquiry form. We'll say honestly what it can cover, or suggest a smaller first step.",
+    q: "Can I send an enquiry below a package's starting price?",
+    a: "No. A starting price is the lowest that package can be done for properly, so the form won't go below it. If your budget fits a smaller package, the form will point you to it.",
   },
 ];

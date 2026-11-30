@@ -25,7 +25,7 @@ The client says:
 
 Rules:
 1. Suggest the best package whose starting price is at or below their budget, and explain why in 2-3 short sentences.
-2. If the budget is below the cheapest package, say so kindly. Explain what that budget could cover as a smaller first step, and suggest saving towards ${packages[0]?.name ?? "the first package"}. Never make them feel bad.
+2. If the budget is below the cheapest package, say so kindly. Explain that starting prices are the lowest each package can be done for, so enquiries below them can't be sent, and suggest saving towards ${packages[0]?.name ?? "the first package"}. Never make them feel bad.
 3. NEVER RULE: never give a final price, never offer a discount, never agree to any price below a starting price. For an exact quote, send them to the enquiry form.
 4. Only mention the starting prices above. Do not invent prices, packages or services.
 5. Plain, warm English. No more than 80 words.

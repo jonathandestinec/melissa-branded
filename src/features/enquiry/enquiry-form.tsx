@@ -36,9 +36,17 @@ export function EnquiryForm({
   const flag = budget ? budgetFlag(amount, pkg, packages) : null;
   const fits = budget ? bestPackageFor(amount, packages) : null;
   const lower = packages[packages.indexOf(pkg) - 1];
+  const tooLow = !!budget && amount < pkg.startingPrice;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!budget || tooLow) {
+      setErrors({
+        budget: `The lowest budget for ${pkg.name} is ${formatNaira(pkg.startingPrice)}`,
+      });
+      setState("error");
+      return;
+    }
     setState("sending");
     const body = Object.fromEntries(new FormData(e.currentTarget));
     const res = await fetch("/api/enquiries", {
@@ -160,18 +168,29 @@ export function EnquiryForm({
               </Select>
             </Field>
 
-            <Field label="Your budget (₦)" hint={errors.budget}>
+            <Field
+              label="Your budget (₦)"
+              hint={
+                tooLow
+                  ? undefined
+                  : (errors.budget || `Minimum ${formatNaira(pkg.startingPrice)} for ${pkg.name}`)
+              }
+            >
               <Input
                 name="budget"
                 inputMode="numeric"
                 value={budget ? Number(budget).toLocaleString("en-NG") : ""}
-                onChange={(e) => setBudget(e.target.value.replace(/\D/g, ""))}
+                onChange={(e) => {
+                  setBudget(e.target.value.replace(/\D/g, ""));
+                  if (errors.budget) setErrors((prev) => ({ ...prev, budget: "" }));
+                }}
+                aria-invalid={tooLow || undefined}
                 placeholder="e.g. 100,000"
-                className={flag === "below" ? "border-[#e3a77d]" : ""}
+                className={tooLow ? "border-[#e3a77d]" : ""}
               />
             </Field>
             <AnimatePresence initial={false}>
-              {flag === "below" && (
+              {tooLow && (
                 <motion.div
                   key="below"
                   initial={{ opacity: 0, height: 0, marginTop: -20 }}
@@ -189,21 +208,22 @@ export function EnquiryForm({
                       i
                     </span>
                     <p className="text-[15px] leading-normal text-[#5a3416]">
-                      {pkg.name} starts from {formatNaira(pkg.startingPrice)}.{" "}
+                      {pkg.name} starts from {formatNaira(pkg.startingPrice)}, so your budget needs
+                      to be at least that.{" "}
                       {fits ? (
                         <>
                           Your budget fits{" "}
                           <button
                             type="button"
                             onClick={() => setSlug(fits.slug)}
-                            className="underline"
+                            className="font-medium underline"
                           >
                             {fits.name}
                           </button>
-                          , or you can still send this and we&apos;ll tell you what it can cover.
+                          , which starts from {formatNaira(fits.startingPrice)}.
                         </>
                       ) : (
-                        "You can still send this, and we'll tell you honestly what your budget can cover."
+                        `Our packages start from ${formatNaira(packages[0].startingPrice)}.`
                       )}
                     </p>
                   </div>
@@ -226,7 +246,7 @@ export function EnquiryForm({
               <Textarea name="message" placeholder="What are you launching, and when?" />
             </Field>
 
-            <Button type="submit" disabled={state === "sending"} className="self-start">
+            <Button type="submit" disabled={state === "sending" || tooLow} className="self-start">
               {state === "sending" ? "Sending…" : "Send enquiry"}
             </Button>
             {state === "error" && (

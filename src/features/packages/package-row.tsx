@@ -44,10 +44,9 @@ export function PackageRow({ packages }: { packages: Package[] }) {
   return (
     <>
       <div
-        id="packages"
         ref={row}
         onScroll={onScroll}
-        className="no-scrollbar mt-14 flex snap-x snap-mandatory scroll-mt-24 gap-4 overflow-x-auto pr-4 sm:snap-none sm:gap-6 sm:pr-0"
+        className="no-scrollbar mt-14 flex snap-x snap-mandatory gap-4 overflow-x-auto pr-4 sm:snap-none sm:gap-6 sm:pr-0"
       >
         {packages.map((pkg, i) => {
           const m = packageMedia[pkg.slug];

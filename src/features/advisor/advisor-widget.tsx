@@ -143,8 +143,8 @@ export function AdvisorWidget({ packages }: { packages: Package[] }) {
                 “{reply.message}”
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <ButtonLink href={`/enquire${pkg ? `?package=${pkg.slug}` : ""}`}>
-                  {pkg ? `Enquire about ${pkg.name}` : "Send an enquiry"}
+                <ButtonLink href={pkg ? `/enquire?package=${pkg.slug}` : "/#packages"}>
+                  {pkg ? `Enquire about ${pkg.name}` : "See the packages"}
                 </ButtonLink>
                 <Button variant="soft" onClick={() => setReply(null)}>
                   Ask again
