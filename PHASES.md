@@ -24,7 +24,7 @@ We build in phases. **Finish a phase before starting the next one.** Each phase 
 
 ## Phase 1. Design system (Mon 30 Nov to Tue 1 Dec morning)
 
-**Goal:** the look everyone builds with. Owner: Destine + design team. Issue #7.
+**Goal:** the look everyone builds with. Owner: design teammate, with Destine. Issue #7.
 
 - [ ] Colours re-sampled from the clean logo (`src/app/globals.css`)
 - [ ] Font pairing chosen (`src/app/layout.tsx`)
@@ -41,10 +41,10 @@ We build in phases. **Finish a phase before starting the next one.** Each phase 
 
 **Goal:** a client can see packages and send an enquiry that reaches Melissa.
 
-- [ ] A: Packages section and comparison table (#1)
-- [ ] B: FAQ, contact details, footer (#2)
-- [ ] C: Enquiry form with budget check (#3)
-- [ ] D: Telegram alert to Melissa (#4)
+- [ ] Destine: Packages section and comparison table (#1)
+- [ ] Destine: FAQ, contact details, footer (#2)
+- [ ] Destine: Enquiry form with budget check (#3)
+- [ ] Automation teammate: Telegram alert to Melissa (#4)
 - [ ] Destine: Neon database live, schema and seed run, `DATABASE_URL` shared
 
 **Done when:** proposal test cases 4, 5 and 8 pass on localhost with the real database.
@@ -53,8 +53,8 @@ We build in phases. **Finish a phase before starting the next one.** Each phase 
 
 **Goal:** the advisor and dashboard work, on a live link.
 
-- [ ] E: AI package advisor with Gemini and fallback (#5)
-- [ ] F: Admin dashboard: prices and enquiries (#6)
+- [ ] Destine: AI package advisor with Gemini and fallback (#5)
+- [ ] Destine: Admin dashboard: prices and enquiries (#6)
 - [ ] Destine: deployed on Vercel, env vars set, `NEXT_PUBLIC_SITE_URL` set
 - [ ] Share preview checked on the live link (image served as `image/png`)
 

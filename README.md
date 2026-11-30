@@ -41,18 +41,23 @@ Open http://localhost:3000. **It works with an empty `.env.local`:** the site us
 
 ## Who owns what
 
-Each workstream has its own folder and its own README with the task and a "done when" list. Work only in your files so merges don't clash.
+Three people write code, each in their own files so merges don't clash. The rest of the team contributes in other ways (below), and every contribution counts.
 
-| | Workstream | Branch | Folder | Owner |
+| Role | Who | Branches | What | Files |
 | --- | --- | --- | --- | --- |
-| — | Scaffold, design system, database, merging | `main` | `src/components/ui`, `src/lib`, `db/` | Destine |
-| — | Hero and visual design | `feature/design-*` | `src/features/hero`, `src/app/globals.css` | Destine + design team |
-| A | Packages + comparison table | `feature/packages` | [`src/features/packages`](src/features/packages/README.md), `src/features/compare` | _TBC_ |
-| B | FAQ, contact, footer | `feature/faq-contact` | [`src/features/faq`](src/features/faq/README.md), `src/components/site/footer.tsx` | _TBC_ |
-| C | Enquiry form + budget check | `feature/enquiry-form` | [`src/features/enquiry`](src/features/enquiry/README.md) | _TBC_ |
-| D | Telegram alert | `feature/telegram-alert` | `src/lib/telegram.ts` ([guide](src/features/enquiry/README.md#workstream-d-telegram-alert)) | _TBC_ |
-| E | AI advisor (Gemini) | `feature/ai-advisor` | [`src/features/advisor`](src/features/advisor/README.md) | _TBC_ |
-| F | Admin dashboard | `feature/admin-dashboard` | [`src/features/admin`](src/features/admin/README.md) | _TBC_ |
+| **Site build** | Destine | `feature/...` | Scaffold, database, packages + comparison (A), FAQ + contact (B), enquiry form (C), AI advisor (E), admin dashboard (F), merging | everything not listed below |
+| **Automation** | _TBC_ | `automation/...` | Telegram alert to Melissa for every new enquiry (D) | `src/lib/telegram.ts` ([guide](src/features/enquiry/README.md#workstream-d-telegram-alert)) |
+| **Design** | _TBC_ | `design/...` | Colours from the clean logo, fonts, hero, package card, photo style | `src/app/globals.css`, `src/features/hero/`, `public/brand/`, `src/app/opengraph-image.tsx` |
+
+The letters A to F match the folder READMEs and GitHub issues.
+
+### Contributing without code
+
+Add your name and what you did here, so it's on record for grading.
+
+| Who | Contribution |
+| --- | --- |
+| _name_ | e.g. client interview and brief, collecting Melissa's prices, FAQ answers, photos, testing on phones, slides, demo |
 
 ## How the code is laid out
 

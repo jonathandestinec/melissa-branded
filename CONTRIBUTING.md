@@ -1,6 +1,6 @@
 # How we work together
 
-Seven people, three days. These steps stop us overwriting each other's work.
+Three people write code (site build, automation, design) over three days. These steps stop us overwriting each other's work.
 
 ## 1. Pick up your task
 
@@ -18,7 +18,7 @@ git pull
 git checkout -b feature/your-workstream     # e.g. feature/ai-advisor
 ```
 
-Branch names: `feature/...` for new work, `fix/...` for bugs, `design/...` for visual changes.
+Branch names: `feature/...` for site work, `automation/...` for the Telegram alert, `design/...` for visual changes, `fix/...` for bugs.
 
 ## 3. Work, and save often
 

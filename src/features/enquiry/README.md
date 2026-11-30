@@ -22,7 +22,7 @@
 
 # Workstream D: Telegram alert
 
-**Branch:** `feature/telegram-alert`
+**Branch:** `automation/telegram-alert` · **Owner:** automation teammate
 **Files you own:** `src/lib/telegram.ts`
 
 ## What it must do
