@@ -44,7 +44,7 @@ We build in phases. **Finish a phase before starting the next one.** Each phase 
 - [ ] Destine: Packages section and comparison table (#1)
 - [ ] Destine: FAQ, contact details, footer (#2)
 - [ ] Destine: Enquiry form with budget check (#3)
-- [ ] Automation teammate: Telegram alert to Melissa (#4)
+- [x] Automation teammate: Telegram alert to Melissa (#4)
 - [ ] Destine: Neon database live, schema and seed run, `DATABASE_URL` shared
 
 **Done when:** proposal test cases 4, 5 and 8 pass on localhost with the real database.
@@ -94,6 +94,12 @@ In progress: what's half-done, and on which branch
 Next: the very next step
 Blockers: anything you're waiting on
 ```
+
+### Tue 1 Dec, 17:00 · Mr_Morningstar · Phase 2
+Done: Telegram alert (#4) on `automation/telegram-alert`. Lock-screen first lines (package, budget flag, budget vs starting price), message cut to 300 characters, 5 second timeout, tests. Real alerts tested with the bot. Bot token is in Vercel (production and preview).
+In progress: PR for `automation/telegram-alert` waiting for review.
+Next: task 1.2, enquiries in the real database (#3).
+Blockers: `DATABASE_URL` for task 1.2.
 
 ### Mon 30 Nov, 22:30 · Destine · Phase 1 → 2
 Done: approved design built into the site on `feature/design-system` (tokens, fonts, hero package row, compare, advisor glass stack, FAQ, closing card, enquiry page, share images, phone menu). TASKS.md splits the rest between the two teammates.
