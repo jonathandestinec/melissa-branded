@@ -35,7 +35,8 @@ async function askOpenRouter(prompt: string, apiKey: string): Promise<AdvisorJso
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
       temperature: 0.4,
-      max_tokens: 300,
+      // Reasoning models (e.g. Nemotron) spend tokens thinking first; leave room for the answer.
+      max_tokens: 1200,
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
@@ -54,9 +55,9 @@ async function askGemini(prompt: string, apiKey: string): Promise<AdvisorJson> {
   return parseJson(res.text ?? "");
 }
 
-/** Some models wrap JSON in a code fence; take the first {...} block. */
+/** Drops any <think>...</think> block, then takes the JSON object (models sometimes add a code fence). */
 function parseJson(text: string): AdvisorJson {
-  const match = text.match(/\{[\s\S]*\}/);
+  const match = text.replace(/<think>[\s\S]*?<\/think>/g, "").match(/\{[\s\S]*\}/);
   return match ? (JSON.parse(match[0]) as AdvisorJson) : {};
 }
 
