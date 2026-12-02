@@ -28,10 +28,10 @@ We build in phases. **Finish a phase before starting the next one.** Each phase 
 
 - [ ] Colours re-sampled from the clean logo (`src/app/globals.css`)
 - [ ] Font pairing chosen (`src/app/layout.tsx`)
-- [ ] Logo in the header and share image (`public/brand/`)
+- [x] Logo in the header and share image (`public/brand/`)
 - [ ] Hero section designed
 - [ ] Package card designed (reused by A)
-- [ ] Photo style chosen (real, credited photos)
+- [x] Photo style chosen (real, credited photos)
 
 **Done when:** merged to `main`, and teammates can see the final look at localhost.
 
@@ -65,7 +65,7 @@ We build in phases. **Finish a phase before starting the next one.** Each phase 
 **Goal:** no sample content left.
 
 - [ ] Melissa's package names, deliverables and starting prices
-- [ ] Real contact details and logo
+- [x] Real contact details and logo
 - [ ] FAQ answers checked with Melissa
 - [ ] Every page checked on a real phone
 
@@ -94,6 +94,12 @@ In progress: what's half-done, and on which branch
 Next: the very next step
 Blockers: anything you're waiting on
 ```
+
+### Wed 2 Dec, 16:30 · Mr_Morningstar · Phase 4
+Done: real content on `feature/real-content`: Melissa's logo in the header, browser tab and share image; WhatsApp 0704 471 8284, call 0815 389 3502 and TikTok @melissabranded_printing in the footer and closing card; photos of her work in the package row, closing card and glass panels; new "Recent work" section with 7 photos and the Berudah design-to-install video. Stock photos removed.
+In progress: PR for `feature/real-content` waiting for review.
+Next: switch the advisor to OpenRouter (key is in Vercel), then the dashboard (#6).
+Blockers: package names, deliverables and prices, FAQ answers and email are still the drafts; Melissa to confirm after submission.
 
 ### Wed 2 Dec, 15:30 · Mr_Morningstar · Phase 2
 Done: task 1.2 (#3) on `feature/enquiry-db`. Tested form → Neon → dashboard on my own dev Neon project (schema and seed run): Growth ₦200,000 shows "Within", Premium ₦600,000 shows "Above". Submit is blocked while sending (double-click sends once). If the request fails or the database is down, the form says "We couldn't send that. Please try again, or message the studio on WhatsApp." If the save fails but the Telegram alert went out, the client still sees success.

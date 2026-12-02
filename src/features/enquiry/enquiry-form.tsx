@@ -104,7 +104,11 @@ export function EnquiryForm({
         >
           Melissa will get back to you with ideas and your exact quote.
         </Reveal>
-        <GlassPanel className="mt-10 h-[400px] max-w-[520px] sm:h-[440px]" stateKey={pkg.slug}>
+        <GlassPanel
+          photo="/work/event-banner.jpg"
+          className="mt-10 h-[400px] max-w-[520px] sm:h-[440px]"
+          stateKey={pkg.slug}
+        >
           <GlassCard title={pkg.name} subtitle="Your package" />
           <GlassRow label="Starts from" amount={pkg.startingPrice} />
           {budget && <GlassRow label="Your budget" note={flagNote} amount={amount} />}

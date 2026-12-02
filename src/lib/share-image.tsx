@@ -7,15 +7,15 @@ import { site } from "@/lib/site";
 
 /**
  * Branded share image (1200x630, PNG). Matches the "Share image" board on the design
- * canvas: white ground, headline, the three package photo shapes.
+ * canvas: white ground, logo, headline, the three package photo shapes.
  * Every page gets one: add an opengraph-image.tsx + twitter-image.tsx next to a new page
  * and call renderShareImage("<that page's headline>").
  */
 export const shareImageSize = { width: 1200, height: 630 };
 
-async function photo(name: string) {
-  const buf = await readFile(join(process.cwd(), "public/photos", name));
-  return `data:image/jpeg;base64,${buf.toString("base64")}`;
+async function dataUri(path: string, type: "jpeg" | "png") {
+  const buf = await readFile(join(process.cwd(), "public", path));
+  return `data:image/${type};base64,${buf.toString("base64")}`;
 }
 
 async function serif(text: string) {
@@ -28,10 +28,11 @@ async function serif(text: string) {
 }
 
 export async function renderShareImage(headline = "Your business, beautifully branded.") {
-  const [a, b, c, font] = await Promise.all([
-    photo("cards-orange.jpg"),
-    photo("process-chart.jpg"),
-    photo("desk-card.jpg"),
+  const [logo, a, b, c, font] = await Promise.all([
+    dataUri("brand/logo-mark.png", "png"),
+    dataUri("work/birthday-towels.jpg", "jpeg"),
+    dataUri("work/hand-fans.jpg", "jpeg"),
+    dataUri("work/gift-boxes.jpg", "jpeg"),
     serif(headline).catch(() => null),
   ]);
 
@@ -50,20 +51,7 @@ export async function renderShareImage(headline = "Your business, beautifully br
       <div
         style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 26, fontWeight: 600 }}
       >
-        <div
-          style={{
-            width: 30,
-            height: 30,
-            borderRadius: 8,
-            background: "#16213a",
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "flex-end",
-            padding: 5,
-          }}
-        >
-          <div style={{ width: 10, height: 10, borderRadius: 2, background: "#ef6c1a" }} />
-        </div>
+        <img src={logo} width={52} height={34} alt="" />
         {site.name}
       </div>
       <div

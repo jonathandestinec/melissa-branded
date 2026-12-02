@@ -1,15 +1,15 @@
-/** Placeholder mark (navy tile, orange corner) until the clean logo file arrives. */
+import Image from "next/image";
+
+/** The MB monogram from Melissa's logo. `size` is the height in pixels. */
 export function Mark({ size = 26 }: { size?: number }) {
   return (
-    <span
+    <Image
+      src="/brand/logo-mark.png"
+      alt=""
       aria-hidden="true"
-      className="bg-navy flex items-end justify-end rounded-[7px] p-1"
-      style={{ width: size, height: size }}
-    >
-      <span
-        className="bg-orange rounded-[2px]"
-        style={{ width: size * 0.34, height: size * 0.34 }}
-      />
-    </span>
+      width={Math.round(size * (564 / 368))}
+      height={size}
+      priority
+    />
   );
 }
