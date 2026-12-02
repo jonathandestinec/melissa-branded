@@ -5,6 +5,7 @@ import { buildAdvisorPrompt } from "@/features/advisor/prompt";
 import { getPackages } from "@/lib/packages";
 import type { AdvisorReply, PackageSlug } from "@/lib/types";
 import { advisorSchema } from "@/lib/validation";
+import { tooManyRequests } from "./rate-limit";
 
 /**
  * POST /api/advisor
@@ -13,8 +14,7 @@ import { advisorSchema } from "@/lib/validation";
  * Reads live prices on every call. Uses OpenRouter when OPENROUTER_API_KEY is set,
  * otherwise Gemini when GEMINI_API_KEY is set. Falls back to the rule-based advisor
  * if neither is configured or the call fails.
- *
- * TODO(E): add a simple per-IP request limit (proposal: "stops abuse").
+ * Limited to 10 questions a minute per visitor (see rate-limit.ts).
  */
 type AdvisorJson = { suggested?: string | null; message?: string };
 
@@ -73,6 +73,13 @@ function parseJson(text: string): AdvisorJson {
 }
 
 export async function POST(req: Request) {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (tooManyRequests(ip)) {
+    return NextResponse.json(
+      { error: "Too many questions in a short time. Please wait a minute and try again." },
+      { status: 429 },
+    );
+  }
   const parsed = advisorSchema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
