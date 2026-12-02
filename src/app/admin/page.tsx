@@ -11,12 +11,40 @@ export const dynamic = "force-dynamic";
 // Owner: workstream F (admin dashboard). Protected by src/middleware.ts.
 export default async function AdminPage() {
   const [packages, enquiries] = await Promise.all([getPackages(), listEnquiries()]);
+  const open = enquiries.filter((e) => e.status === "new" || e.status === "contacted");
+  const stats = [
+    { label: "New", value: enquiries.filter((e) => e.status === "new").length, dot: "bg-blue" },
+    {
+      label: "Ready to start",
+      value: open.filter((e) => e.readiness === "ready").length,
+      dot: "bg-[#d93025]",
+    },
+    {
+      label: "Need advice",
+      value: open.filter((e) => e.readiness === "needs_advice").length,
+      dot: "bg-[#1e8e3e]",
+    },
+    { label: "Won", value: enquiries.filter((e) => e.status === "won").length, dot: "bg-ok" },
+  ];
   return (
-    <Container className="space-y-12 py-12">
-      <div className="flex items-center justify-between">
-        <h1 className="text-[40px] leading-tight">Dashboard</h1>
+    <Container className="space-y-10 py-8 sm:space-y-12 sm:py-12">
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-[32px] leading-tight sm:text-[40px]">Dashboard</h1>
         <LogoutButton />
       </div>
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map((s) => (
+          <li key={s.label} className="rounded-card bg-mist p-5">
+            <p className="text-body flex items-center gap-2 text-sm">
+              <span aria-hidden="true" className={`size-2.5 rounded-full ${s.dot}`} />
+              {s.label}
+            </p>
+            <p className="text-navy mt-2 text-[32px] leading-none font-semibold tabular-nums">
+              {s.value}
+            </p>
+          </li>
+        ))}
+      </ul>
       {!hasDatabase && (
         <p className="rounded-card bg-orange-soft text-warn p-4 text-sm">
           No database connected: showing sample prices and no enquiries. Set DATABASE_URL in
@@ -24,11 +52,11 @@ export default async function AdminPage() {
         </p>
       )}
       <section>
-        <h2 className="mb-4 text-[28px] leading-tight">Starting prices</h2>
+        <h2 className="mb-4 text-[24px] leading-tight sm:text-[28px]">Starting prices</h2>
         <PriceEditor packages={packages} />
       </section>
       <section>
-        <h2 className="mb-4 text-[28px] leading-tight">Enquiries</h2>
+        <h2 className="mb-4 text-[24px] leading-tight sm:text-[28px]">Enquiries</h2>
         <EnquiriesTable enquiries={enquiries} packages={packages} />
       </section>
     </Container>
