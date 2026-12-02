@@ -86,6 +86,7 @@ export function AdvisorWidget({ packages }: { packages: Package[] }) {
         aria-live="polite"
       >
         <GlassPanel
+          photo="/work/event-banner.jpg"
           className="min-h-[440px] sm:min-h-[520px]"
           stateKey={reply && asked ? `${reply.suggested ?? "below"}-${asked.budget}` : "empty"}
         >

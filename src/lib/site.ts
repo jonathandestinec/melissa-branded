@@ -1,6 +1,6 @@
 /**
  * Site-wide facts. Change them here, not in components.
- * Owner: Destine (scaffold). Fill in real contact details when Melissa sends them.
+ * Owner: Destine (scaffold).
  */
 export const site = {
   name: "Melissa Branded",
@@ -17,13 +17,17 @@ export const site = {
   locale: "en_NG",
   currency: "NGN",
   contact: {
-    // TODO(contact): real details from the owner.
-    phone: "",
-    whatsapp: "",
+    // Numbers in international format; the footer shows them in local format.
+    phone: "+2348153893502",
+    whatsapp: "+2347044718284",
     email: "",
     instagram: "",
+    tiktok: "melissabranded_printing",
     location: "",
   },
 } as const;
 
-export const nav = [{ href: "/#packages", label: "Packages" }] as const;
+export const nav = [
+  { href: "/#packages", label: "Packages" },
+  { href: "/#work", label: "Our work" },
+] as const;
