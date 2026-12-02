@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { ease } from "@/components/motion";
 import { formatNaira } from "@/lib/format";
 import { readinessOptions } from "@/features/enquiry/readiness";
-import type { AdvisorReply, Package, PackageSlug, Readiness } from "@/lib/types";
+import type { AdvisorInput, AdvisorReply, Package, PackageSlug, Readiness } from "@/lib/types";
 
 type Msg =
   | { from: "bot" | "user"; text: string }
@@ -14,7 +14,15 @@ type Msg =
   /** Final step: a button to the enquiry form with the package and readiness filled in. */
   | { from: "bot"; text: string; choose: { slug: PackageSlug; ready: Readiness } };
 
-type Step = "business" | "budget" | "thinking" | "readiness" | "done";
+type Step = "business" | "size" | "budget" | "thinking" | "readiness" | "done";
+type Size = NonNullable<AdvisorInput["businessSize"]>;
+
+const SIZES: { value: Size; label: string }[] = [
+  { value: "solo", label: "Just me" },
+  { value: "small", label: "Small team" },
+  { value: "growing", label: "Growing fast" },
+  { value: "established", label: "Established" },
+];
 
 const AFTER_READINESS: Record<Readiness, string> = {
   ready: "Great! Send Melissa your details and she'll get you started.",
@@ -29,8 +37,8 @@ const TEASER_KEY = "advisor-teaser-seen";
 
 /**
  * Owner: Destine (workstream E). The package advisor as a chat bubble.
- * Two questions (business, budget), then the advisor's answer with a button to that
- * package's enquiry form. Phones get a bottom sheet; desktop a panel above the button.
+ * Three questions (business, size, budget), then the advisor's answer, then how ready
+ * they are, and a button to that package's enquiry form. Phones get a bottom sheet; desktop a panel above the button.
  */
 export function AdvisorChat({ packages }: { packages: Package[] }) {
   const [open, setOpen] = useState(false);
@@ -38,6 +46,7 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
   const [step, setStep] = useState<Step>("business");
   const [messages, setMessages] = useState<Msg[]>([{ from: "bot", text: GREETING }]);
   const [business, setBusiness] = useState("");
+  const [size, setSize] = useState<Size | undefined>(undefined);
   const [suggested, setSuggested] = useState<PackageSlug | null>(null);
   const [draft, setDraft] = useState("");
   const list = useRef<HTMLDivElement>(null);
@@ -94,12 +103,23 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
   function restart() {
     setMessages([{ from: "bot", text: GREETING }]);
     setBusiness("");
+    setSize(undefined);
     setSuggested(null);
     setDraft("");
     setStep("business");
   }
 
   /** Keep the business, ask for a new budget. */
+  function chooseSize(choice: (typeof SIZES)[number]) {
+    setSize(choice.value);
+    setMessages((m) => [
+      ...m,
+      { from: "user", text: choice.label },
+      { from: "bot", text: "Thanks. Roughly how much do you want to spend? (in naira)" },
+    ]);
+    setStep("budget");
+  }
+
   function retryBudget() {
     setMessages((m) => [
       ...m,
@@ -118,9 +138,9 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
       setMessages((m) => [
         ...m,
         { from: "user", text: value },
-        { from: "bot", text: "Nice. Roughly how much do you want to spend? (in naira)" },
+        { from: "bot", text: "Nice. How big is your business?" },
       ]);
-      setStep("budget");
+      setStep("size");
       return;
     }
 
@@ -140,7 +160,7 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
         const res = await fetch("/api/advisor", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ budget, businessType: business }),
+          body: JSON.stringify({ budget, businessType: business, businessSize: size }),
         });
         if (!res.ok) throw new Error(String(res.status));
         const reply = (await res.json()) as AdvisorReply;
@@ -180,7 +200,7 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
   }
 
   const budgetStep = step === "budget";
-  const locked = step === "thinking" || step === "readiness" || step === "done";
+  const locked = step === "size" || step === "thinking" || step === "readiness" || step === "done";
 
   return (
     <div
@@ -257,6 +277,20 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
                       className="rounded-pill border-line text-navy hover:border-navy border bg-white px-3.5 py-2 text-sm transition-colors"
                     >
                       {ex}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {step === "size" && (
+                <div className="flex flex-wrap gap-2 pl-1">
+                  {SIZES.map((o) => (
+                    <button
+                      key={o.value}
+                      type="button"
+                      onClick={() => chooseSize(o)}
+                      className="rounded-pill border-line text-navy hover:border-navy border bg-white px-3.5 py-2 text-sm transition-colors"
+                    >
+                      {o.label}
                     </button>
                   ))}
                 </div>
