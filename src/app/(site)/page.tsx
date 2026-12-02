@@ -1,4 +1,4 @@
-import { AdvisorSection } from "@/features/advisor/advisor-section";
+import { AdvisorChat } from "@/features/advisor/advisor-chat";
 import { ClosingCta } from "@/features/closing/closing-cta";
 import { FaqSection } from "@/features/faq/faq-section";
 import { Hero } from "@/features/hero/hero";
@@ -20,9 +20,9 @@ export default async function HomePage() {
       <Hero packages={packages} />
       <PackagesSection packages={packages} />
       <WorkSection />
-      <AdvisorSection packages={packages} />
       <FaqSection />
       <ClosingCta />
+      <AdvisorChat packages={packages} />
     </>
   );
 }
