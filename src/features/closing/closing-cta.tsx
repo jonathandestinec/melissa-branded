@@ -28,8 +28,8 @@ export function ClosingCta() {
 
           <div className="group relative h-[280px] [transform:translateZ(0)] overflow-hidden rounded-3xl sm:h-[320px] lg:w-[400px] lg:flex-none">
             <Image
-              src="/photos/swatches-desk.jpg"
-              alt="Pantone swatches on a designer's desk"
+              src="/work/framed-art.jpg"
+              alt="A large framed abstract print held up on a balcony"
               fill
               sizes="400px"
               className="photo-grade object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
