@@ -21,7 +21,12 @@ create table if not exists enquiries (
   budget_flag   text not null check (budget_flag in ('below', 'within', 'above')),
   message       text not null default '',
   status        text not null default 'new' check (status in ('new', 'contacted', 'won', 'lost')),
+  readiness     text not null default 'enquiry' check (readiness in ('ready', 'needs_advice', 'enquiry')),
   created_at    timestamptz not null default now()
 );
 
 create index if not exists enquiries_created_at_idx on enquiries (created_at desc);
+
+-- Added Wed 2 Dec. For a database created before then, run once:
+-- alter table enquiries add column if not exists readiness text not null default 'enquiry'
+--   check (readiness in ('ready', 'needs_advice', 'enquiry'));

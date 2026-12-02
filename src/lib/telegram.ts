@@ -1,6 +1,6 @@
 import "server-only";
 import { formatNaira } from "./format";
-import type { BudgetFlag, EnquiryInput, Package } from "./types";
+import type { BudgetFlag, EnquiryInput, Package, Readiness } from "./types";
 
 const SEND_TIMEOUT_MS = 5000;
 
@@ -53,15 +53,24 @@ const flagWords: Record<BudgetFlag, string> = {
   above: "budget above range",
 };
 
+// Telegram can't colour text, so a coloured circle leads the alert:
+// red = ready to pay now, green = has the budget but needs advice (call soon),
+// yellow = just enquiring (reply any time).
+const readinessWords: Record<Readiness, string> = {
+  ready: "🔴 READY TO PAY",
+  needs_advice: "🟢 NEEDS ADVICE, CALL SOON",
+  enquiry: "🟡 Enquiry",
+};
+
 /**
  * Plain text only, no markdown, so customer text can't break the message formatting.
  * The first two lines are what Melissa sees on her lock screen:
- *   New enquiry · Growth · budget fits
+ *   🔴 READY TO PAY · Growth · budget fits
  *   Budget ₦160,000 · starts from ₦150,000
  */
 export function buildAlertText(e: EnquiryInput, pkg: Package, flag: BudgetFlag): string {
   const lines = [
-    `New enquiry · ${pkg.name} · ${flagWords[flag]}`,
+    `${readinessWords[e.readiness] ?? readinessWords.enquiry} · ${pkg.name} · ${flagWords[flag]}`,
     `Budget ${formatNaira(e.budget)} · starts from ${formatNaira(pkg.startingPrice)}`,
     "",
     `Name: ${e.name.trim()}`,

@@ -22,6 +22,12 @@ export type BudgetFlag = "below" | "within" | "above";
 
 export type EnquiryStatus = "new" | "contacted" | "won" | "lost";
 
+/**
+ * How ready the client says they are. Drives the colour of the Telegram alert:
+ * ready = red (act now), needs_advice = green (call them soon), enquiry = yellow (any time).
+ */
+export type Readiness = "ready" | "needs_advice" | "enquiry";
+
 export type EnquiryInput = {
   name: string;
   contact: string; // phone, WhatsApp or email
@@ -29,6 +35,7 @@ export type EnquiryInput = {
   packageSlug: PackageSlug;
   budget: number; // naira
   message: string;
+  readiness: Readiness;
 };
 
 export type Enquiry = EnquiryInput & {

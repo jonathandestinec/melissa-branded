@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/ui";
 import { EnquiryForm } from "@/features/enquiry/enquiry-form";
 import { getPackages } from "@/lib/packages";
+import { isReadiness } from "@/features/enquiry/readiness";
 import type { PackageSlug } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -21,9 +22,9 @@ export const metadata: Metadata = {
 export default async function EnquirePage({
   searchParams,
 }: {
-  searchParams: Promise<{ package?: string }>;
+  searchParams: Promise<{ package?: string; ready?: string }>;
 }) {
-  const { package: chosen } = await searchParams;
+  const { package: chosen, ready } = await searchParams;
   const packages = await getPackages();
   const initial = packages.find((p) => p.slug === chosen)?.slug ?? packages[0]?.slug;
 
@@ -32,7 +33,11 @@ export default async function EnquirePage({
       <Link href="/#packages" className="text-body hover:text-blue text-[15px]">
         ← Back to packages
       </Link>
-      <EnquiryForm packages={packages} initialPackage={initial as PackageSlug} />
+      <EnquiryForm
+        packages={packages}
+        initialPackage={initial as PackageSlug}
+        initialReadiness={isReadiness(ready) ? ready : undefined}
+      />
     </Container>
   );
 }

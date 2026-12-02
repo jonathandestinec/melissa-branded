@@ -15,17 +15,22 @@ import {
 } from "@/components/ui";
 import { bestPackageFor, budgetFlag } from "@/lib/budget";
 import { formatNaira } from "@/lib/format";
-import type { Package, PackageSlug } from "@/lib/types";
+import type { Package, PackageSlug, Readiness } from "@/lib/types";
+import { readinessOptions } from "./readiness";
 
 // Owner: Destine (workstream C). Left: heading + live glass summary. Right: the form.
 export function EnquiryForm({
   packages,
   initialPackage,
+  initialReadiness,
 }: {
   packages: Package[];
   initialPackage: PackageSlug;
+  /** Pre-selected when the client came from the chat. */
+  initialReadiness?: Readiness;
 }) {
   const [slug, setSlug] = useState<PackageSlug>(initialPackage);
+  const [readiness, setReadiness] = useState<Readiness | null>(initialReadiness ?? null);
   const [budget, setBudget] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -48,6 +53,11 @@ export function EnquiryForm({
       setErrors({
         budget: `The lowest budget for ${pkg.name} is ${formatNaira(pkg.startingPrice)}`,
       });
+      setState("error");
+      return;
+    }
+    if (!readiness) {
+      setErrors({ readiness: "Choose the option that fits you best" });
       setState("error");
       return;
     }
@@ -240,6 +250,43 @@ export function EnquiryForm({
                 </motion.div>
               )}
             </AnimatePresence>
+
+            <fieldset>
+              <legend className="text-navy text-sm font-medium">Where are you at?</legend>
+              <div className="mt-2 flex flex-col gap-2">
+                {readinessOptions.map((o) => (
+                  <label
+                    key={o.value}
+                    className={`flex cursor-pointer gap-3 rounded-[14px] border bg-white px-4 py-3.5 transition-[border-color,box-shadow] duration-300 ${
+                      readiness === o.value
+                        ? "border-navy ring-navy/10 ring-4"
+                        : "border-line hover:border-[#c9c2b4]"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="readiness"
+                      value={o.value}
+                      checked={readiness === o.value}
+                      onChange={() => {
+                        setReadiness(o.value);
+                        if (errors.readiness) setErrors((prev) => ({ ...prev, readiness: "" }));
+                      }}
+                      className="accent-navy mt-1 size-4 flex-none"
+                    />
+                    <span>
+                      <span className="text-navy block text-[15px] font-medium">{o.label}</span>
+                      <span className="text-muted block text-sm leading-snug">{o.detail}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {errors.readiness && (
+                <span className="text-warn animate-fade-up mt-1.5 block text-sm">
+                  {errors.readiness}
+                </span>
+              )}
+            </fieldset>
 
             <Field label="Your name" hint={errors.name}>
               <Input name="name" autoComplete="name" placeholder="Ada Okafor" />

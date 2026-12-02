@@ -16,24 +16,43 @@ const enquiry: EnquiryInput = {
   packageSlug: "growth",
   budget: 160000,
   message: "I need a logo and flyers for my bakery.",
+  readiness: "enquiry",
 };
 
 describe("buildAlertText", () => {
+  it("leads with a red circle when the client is ready to pay", () => {
+    const line1 = buildAlertText({ ...enquiry, readiness: "ready" }, growth, "within").split(
+      "\n",
+    )[0];
+    expect(line1).toBe("🔴 READY TO PAY · Growth · budget fits");
+  });
+
+  it("leads with a green circle when the client has the budget but needs advice", () => {
+    const line1 = buildAlertText({ ...enquiry, readiness: "needs_advice" }, growth, "within").split(
+      "\n",
+    )[0];
+    expect(line1).toBe("🟢 NEEDS ADVICE, CALL SOON · Growth · budget fits");
+  });
+
+  it("leads with a yellow circle for a plain enquiry", () => {
+    expect(buildAlertText(enquiry, growth, "within")).toMatch(/^🟡 Enquiry · /);
+  });
+
   it("puts package and flag on the first line, budget on the second", () => {
     const [line1, line2] = buildAlertText(enquiry, growth, "within").split("\n");
-    expect(line1).toBe("New enquiry · Growth · budget fits");
+    expect(line1).toBe("🟡 Enquiry · Growth · budget fits");
     expect(line2).toBe("Budget ₦160,000 · starts from ₦150,000");
   });
 
   it("clearly marks a budget below the starting price", () => {
     const text = buildAlertText({ ...enquiry, budget: 30000 }, starter, "below");
-    expect(text.split("\n")[0]).toBe("New enquiry · Starter · BELOW starting price");
+    expect(text.split("\n")[0]).toBe("🟡 Enquiry · Starter · BELOW starting price");
     expect(text).toContain("Budget ₦30,000 · starts from ₦50,000");
   });
 
   it("marks a budget above the range", () => {
     const text = buildAlertText({ ...enquiry, budget: 600000 }, premium, "above");
-    expect(text.split("\n")[0]).toBe("New enquiry · Premium · budget above range");
+    expect(text.split("\n")[0]).toBe("🟡 Enquiry · Premium · budget above range");
   });
 
   it("lists name, business and contact after the budget", () => {
