@@ -5,12 +5,23 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { ease } from "@/components/motion";
 import { formatNaira } from "@/lib/format";
-import type { AdvisorReply, Package } from "@/lib/types";
+import { readinessOptions } from "@/features/enquiry/readiness";
+import type { AdvisorReply, Package, PackageSlug, Readiness } from "@/lib/types";
 
 type Msg =
-  { from: "bot" | "user"; text: string } | { from: "bot"; text: string; reply: AdvisorReply };
+  | { from: "bot" | "user"; text: string }
+  | { from: "bot"; text: string; reply: AdvisorReply }
+  /** Final step: a button to the enquiry form with the package and readiness filled in. */
+  | { from: "bot"; text: string; choose: { slug: PackageSlug; ready: Readiness } };
 
-type Step = "business" | "budget" | "thinking" | "done";
+type Step = "business" | "budget" | "thinking" | "readiness" | "done";
+
+const AFTER_READINESS: Record<Readiness, string> = {
+  ready: "Great! Send Melissa your details and she'll get you started.",
+  needs_advice:
+    "No problem. Send your details and Melissa will contact you soon to help you choose.",
+  enquiry: "Sure. Send your details whenever you like, and Melissa will reply.",
+};
 
 const GREETING = "Hi! I can help you pick the right package. What does your business do?";
 const EXAMPLES = ["Bakery", "Fashion brand", "Hair salon", "Restaurant"];
@@ -27,6 +38,7 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
   const [step, setStep] = useState<Step>("business");
   const [messages, setMessages] = useState<Msg[]>([{ from: "bot", text: GREETING }]);
   const [business, setBusiness] = useState("");
+  const [suggested, setSuggested] = useState<PackageSlug | null>(null);
   const [draft, setDraft] = useState("");
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -82,6 +94,7 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
   function restart() {
     setMessages([{ from: "bot", text: GREETING }]);
     setBusiness("");
+    setSuggested(null);
     setDraft("");
     setStep("business");
   }
@@ -132,6 +145,16 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
         if (!res.ok) throw new Error(String(res.status));
         const reply = (await res.json()) as AdvisorReply;
         setMessages((m) => [...m, { from: "bot", text: reply.message, reply }]);
+        if (reply.suggested && packages.some((p) => p.slug === reply.suggested)) {
+          // Ask how ready they are, so Melissa knows who to call first.
+          setSuggested(reply.suggested);
+          setMessages((m) => [
+            ...m,
+            { from: "bot", text: "So I can tell Melissa: which of these fits you best?" },
+          ]);
+          setStep("readiness");
+          return;
+        }
       } catch {
         setMessages((m) => [
           ...m,
@@ -145,7 +168,19 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
     }
   }
 
+  function chooseReadiness(ready: Readiness) {
+    if (!suggested) return;
+    const label = readinessOptions.find((o) => o.value === ready)?.label ?? ready;
+    setMessages((m) => [
+      ...m,
+      { from: "user", text: label },
+      { from: "bot", text: AFTER_READINESS[ready], choose: { slug: suggested, ready } },
+    ]);
+    setStep("done");
+  }
+
   const budgetStep = step === "budget";
+  const locked = step === "thinking" || step === "readiness" || step === "done";
 
   return (
     <div
@@ -226,6 +261,21 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
                   ))}
                 </div>
               )}
+              {step === "readiness" && (
+                <div className="flex flex-col gap-2">
+                  {readinessOptions.map((o) => (
+                    <button
+                      key={o.value}
+                      type="button"
+                      onClick={() => chooseReadiness(o.value)}
+                      className="border-line hover:border-navy rounded-2xl border bg-white px-4 py-3 text-left transition-colors"
+                    >
+                      <span className="text-navy block text-[15px] font-medium">{o.label}</span>
+                      <span className="text-muted block text-sm leading-snug">{o.detail}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
               {step === "thinking" && (
                 <div className="flex gap-1.5 self-start rounded-[18px] rounded-bl-md bg-white px-4 py-3.5">
                   {[0, 1, 2].map((d) => (
@@ -273,20 +323,16 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
                 }
                 inputMode={budgetStep ? "numeric" : "text"}
                 maxLength={80}
-                disabled={step === "thinking" || step === "done"}
+                disabled={locked}
                 placeholder={
-                  step === "done"
-                    ? "Tap a button above"
-                    : budgetStep
-                      ? "e.g. 150,000"
-                      : "e.g. I sell cakes"
+                  locked ? "Tap a button above" : budgetStep ? "e.g. 150,000" : "e.g. I sell cakes"
                 }
                 className="border-line text-ink placeholder:text-muted focus:border-blue focus:ring-blue/15 h-12 min-w-0 flex-1 rounded-full border bg-white px-4 text-base focus:ring-4 focus:outline-none disabled:opacity-60"
               />
               <button
                 type="submit"
                 aria-label="Send"
-                disabled={!draft.trim() || step === "thinking" || step === "done"}
+                disabled={!draft.trim() || locked}
                 className="bg-navy flex size-12 flex-none items-center justify-center rounded-full text-white transition-opacity disabled:opacity-40"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -365,38 +411,39 @@ function Bubble({
     );
   }
   const reply = "reply" in msg ? msg.reply : null;
-  const pkg = packages.find((p) => p.slug === reply?.suggested);
+  const choose = "choose" in msg ? msg.choose : null;
+  const pkg = packages.find((p) => p.slug === choose?.slug);
   return (
     <div className="flex max-w-[88%] flex-col gap-2.5 self-start">
       <p className="text-ink rounded-[18px] rounded-bl-md bg-white px-4 py-2.5 text-[15px] leading-relaxed">
         {msg.text}
       </p>
-      {reply &&
-        (pkg ? (
+      {choose && pkg && (
+        <Link
+          href={`/enquire?package=${pkg.slug}&ready=${choose.ready}`}
+          className="bg-orange hover:bg-orange-dark rounded-pill flex min-h-11 items-center justify-center gap-1.5 self-start px-5 text-[15px] font-semibold text-white transition-colors"
+        >
+          Choose {pkg.name}
+          <span className="font-normal opacity-90">· from {formatNaira(pkg.startingPrice)}</span>
+        </Link>
+      )}
+      {reply && !reply.suggested && (
+        <div className="flex flex-wrap gap-2">
           <Link
-            href={`/enquire?package=${pkg.slug}`}
-            className="bg-orange hover:bg-orange-dark rounded-pill flex min-h-11 items-center justify-center gap-1.5 self-start px-5 text-[15px] font-semibold text-white transition-colors"
+            href="/#packages"
+            className="bg-navy rounded-pill flex min-h-11 items-center px-5 text-[15px] font-semibold text-white"
           >
-            Choose {pkg.name}
-            <span className="font-normal opacity-90">· from {formatNaira(pkg.startingPrice)}</span>
+            See the packages
           </Link>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/#packages"
-              className="bg-navy rounded-pill flex min-h-11 items-center px-5 text-[15px] font-semibold text-white"
-            >
-              See the packages
-            </Link>
-            <button
-              type="button"
-              onClick={onRetry}
-              className="bg-stock text-navy rounded-pill min-h-11 px-5 text-[15px] font-medium"
-            >
-              Try another budget
-            </button>
-          </div>
-        ))}
+          <button
+            type="button"
+            onClick={onRetry}
+            className="bg-stock text-navy rounded-pill min-h-11 px-5 text-[15px] font-medium"
+          >
+            Try another budget
+          </button>
+        </div>
+      )}
     </div>
   );
 }

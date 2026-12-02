@@ -10,6 +10,7 @@ type EnquiryRow = {
   package_slug: Enquiry["packageSlug"];
   budget: number;
   budget_flag: BudgetFlag;
+  readiness: Enquiry["readiness"];
   message: string;
   status: EnquiryStatus;
   created_at: string;
@@ -24,6 +25,7 @@ const toEnquiry = (r: EnquiryRow): Enquiry => ({
   budget: Number(r.budget),
   budgetFlag: r.budget_flag,
   message: r.message,
+  readiness: r.readiness,
   status: r.status,
   createdAt: new Date(r.created_at).toISOString(),
 });
@@ -35,9 +37,9 @@ export async function saveEnquiry(input: EnquiryInput, flag: BudgetFlag): Promis
     return null;
   }
   const rows = (await sql`
-    insert into enquiries (name, contact, business, package_slug, budget, budget_flag, message)
+    insert into enquiries (name, contact, business, package_slug, budget, budget_flag, message, readiness)
     values (${input.name}, ${input.contact}, ${input.business}, ${input.packageSlug},
-            ${input.budget}, ${flag}, ${input.message})
+            ${input.budget}, ${flag}, ${input.message}, ${input.readiness})
     returning id
   `) as { id: number }[];
   return rows[0]?.id ?? null;

@@ -10,6 +10,9 @@ export const enquirySchema = z.object({
   packageSlug: packageSlug,
   budget: z.coerce.number().int().min(0, "Budget can't be negative").max(100_000_000),
   message: z.string().trim().max(2000).default(""),
+  readiness: z.enum(["ready", "needs_advice", "enquiry"], {
+    error: "Choose the option that fits you best",
+  }),
 });
 
 export const advisorSchema = z.object({

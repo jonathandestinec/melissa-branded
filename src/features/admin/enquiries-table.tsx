@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { BudgetBadge, Select } from "@/components/ui";
 import { formatNaira } from "@/lib/format";
+import { readinessOptions } from "@/features/enquiry/readiness";
 import type { Enquiry, EnquiryStatus, Package } from "@/lib/types";
 
 const statuses: EnquiryStatus[] = ["new", "contacted", "won", "lost"];
@@ -31,19 +32,24 @@ export function EnquiriesTable({
 
   return (
     <div className="rounded-card border-line bg-paper overflow-x-auto border">
-      <table className="w-full min-w-[720px] text-left text-sm">
+      <table className="w-full min-w-[880px] text-left text-sm">
         <thead className="bg-navy text-white">
           <tr>
-            {["Date", "Name", "Contact", "Package", "Budget", "Flag", "Status"].map((h) => (
-              <th key={h} className="p-3 font-semibold">
-                {h}
-              </th>
-            ))}
+            {["Ready?", "Date", "Name", "Contact", "Package", "Budget", "Flag", "Status"].map(
+              (h) => (
+                <th key={h} className="p-3 font-semibold">
+                  {h}
+                </th>
+              ),
+            )}
           </tr>
         </thead>
         <tbody>
           {enquiries.map((e) => (
             <tr key={e.id} className="border-line border-t align-top">
+              <td className="p-3">
+                <ReadinessDot readiness={e.readiness} />
+              </td>
               <td className="p-3">{new Date(e.createdAt).toLocaleDateString("en-NG")}</td>
               <td className="p-3">
                 {e.name}
@@ -74,5 +80,16 @@ export function EnquiriesTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** Red = ready to pay, green = needs advice (call soon), yellow = just asking. */
+function ReadinessDot({ readiness }: { readiness: Enquiry["readiness"] }) {
+  const o = readinessOptions.find((x) => x.value === readiness) ?? readinessOptions[2];
+  return (
+    <span className="flex items-center gap-2 whitespace-nowrap">
+      <span aria-hidden="true" className={`size-3 flex-none rounded-full ${o.dot}`} />
+      {o.label}
+    </span>
   );
 }
