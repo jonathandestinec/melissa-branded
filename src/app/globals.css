@@ -2,30 +2,32 @@
 
 /*
  * DESIGN TOKENS — the single source of truth for colour, type and shape.
- * Approved design: the design canvas Destine shared (Retell-style, white ground).
+ * Look: warm cream ground, charcoal ink, the logo's teal and orange, mono labels.
  * Use the Tailwind classes these create (bg-mist, text-navy, rounded-media ...).
  * Never type a hex colour inside a component. Need a new token? Ask Destine.
  */
 @theme {
   /* Grounds */
-  --color-paper: #ffffff; /* page background (pure white) */
-  --color-mist: #f6f5f2; /* cards, panels, FAQ rows */
-  --color-stock: #ece7dd; /* soft pills, segmented controls */
-  --color-line: #ddd6c9; /* hairlines, input borders */
+  --color-paper: #f2eee6; /* page background (warm cream, like print stock) */
+  --color-mist: #e9e3d8; /* cards, panels, FAQ rows */
+  --color-stock: #dfd7ca; /* soft pills, segmented controls */
+  --color-line: #cfc4b3; /* hairlines, input borders */
 
   /* Ink */
-  --color-navy: #16213a; /* headings, text, dark pill, closing block */
-  --color-ink: #16213a;
-  --color-body: #3a4252; /* paragraphs */
-  --color-muted: #5c6473; /* labels (passes 4.5:1 on white and mist) */
+  --color-navy: #1f1d1b; /* headings, text, dark pill (the logo's charcoal) */
+  --color-ink: #1f1d1b;
+  --color-body: #3d3833; /* paragraphs */
+  --color-muted: #635b52; /* labels (passes 4.5:1 on paper and mist) */
 
   /* Accents */
-  --color-blue: #1f63c6; /* links, ticks, focus */
-  --color-blue-soft: #e9f1fb;
+  --color-blue: #0e5a73; /* links, ticks, focus (the logo's teal) */
+  --color-teal: #0c4a5e; /* the bold blocks: hero and closing */
+  --color-teal-deep: #08394a;
+  --color-blue-soft: #d8e6e8;
   --color-orange: #ef6c1a; /* ONLY the Enquire action */
   --color-orange-dark: #d85d0f;
   --color-orange-soft: #fdf1e8;
-  --color-glass: rgb(18 52 112 / 0.58); /* frosted cards over the blue photo */
+  --color-glass: rgb(8 57 74 / 0.62); /* frosted cards over a photo */
 
   /* Status */
   --color-ok: #1e6b45;
