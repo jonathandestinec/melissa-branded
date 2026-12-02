@@ -2,6 +2,7 @@ import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { fallbackAdvice } from "@/features/advisor/fallback";
 import { buildAdvisorPrompt } from "@/features/advisor/prompt";
+import { enforceRules } from "@/features/advisor/rules";
 import { getPackages } from "@/lib/packages";
 import type { AdvisorReply, PackageSlug } from "@/lib/types";
 import { advisorSchema } from "@/lib/validation";
@@ -88,7 +89,9 @@ export async function POST(req: Request) {
   const openRouterKey = process.env.OPENROUTER_API_KEY;
   const geminiKey = process.env.GEMINI_API_KEY;
 
-  if (!openRouterKey && !geminiKey) return NextResponse.json(fallbackAdvice(input, packages));
+  if (!openRouterKey && !geminiKey) {
+    return NextResponse.json(enforceRules(input, packages, fallbackAdvice(input, packages)));
+  }
 
   try {
     const prompt = buildAdvisorPrompt(input, packages);
@@ -103,9 +106,9 @@ export async function POST(req: Request) {
       message: data.message,
       source: "ai",
     };
-    return NextResponse.json(reply);
+    return NextResponse.json(enforceRules(input, packages, reply));
   } catch (err) {
     console.error("[advisor] AI reply failed, using fallback", err);
-    return NextResponse.json(fallbackAdvice(input, packages));
+    return NextResponse.json(enforceRules(input, packages, fallbackAdvice(input, packages)));
   }
 }
