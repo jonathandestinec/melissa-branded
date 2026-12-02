@@ -43,7 +43,7 @@ We build in phases. **Finish a phase before starting the next one.** Each phase 
 
 - [ ] Destine: Packages section and comparison table (#1)
 - [ ] Destine: FAQ, contact details, footer (#2)
-- [ ] Destine: Enquiry form with budget check (#3)
+- [x] Enquiry form with budget check, saved to the database (#3)
 - [x] Automation teammate: Telegram alert to Melissa (#4)
 - [ ] Destine: Neon database live, schema and seed run, `DATABASE_URL` shared
 
@@ -94,6 +94,12 @@ In progress: what's half-done, and on which branch
 Next: the very next step
 Blockers: anything you're waiting on
 ```
+
+### Wed 2 Dec, 15:30 · Mr_Morningstar · Phase 2
+Done: task 1.2 (#3) on `feature/enquiry-db`. Tested form → Neon → dashboard on my own dev Neon project (schema and seed run): Growth ₦200,000 shows "Within", Premium ₦600,000 shows "Above". Submit is blocked while sending (double-click sends once). If the request fails or the database is down, the form says "We couldn't send that. Please try again, or message the studio on WhatsApp." If the save fails but the Telegram alert went out, the client still sees success.
+In progress: PR for `feature/enquiry-db` waiting for review.
+Next: task 2.1, admin dashboard (#6).
+Blockers: `TELEGRAM_CHAT_ID` needs adding in Vercel next to the bot token. Below-budget enquiries are blocked by the floor from #12, while TASKS.md 1.2 says they should still send: Destine to confirm which is right.
 
 ### Tue 1 Dec, 17:00 · Mr_Morningstar · Phase 2
 Done: Telegram alert (#4) on `automation/telegram-alert`. Lock-screen first lines (package, budget flag, budget vs starting price), message cut to 300 characters, 5 second timeout, tests. Real alerts tested with the bot. Bot token is in Vercel (production and preview).

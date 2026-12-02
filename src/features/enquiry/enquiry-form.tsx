@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ease, Reveal, SplitHeading } from "@/components/motion";
 import {
   Button,
@@ -29,6 +29,10 @@ export function EnquiryForm({
   const [budget, setBudget] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Set when the request itself failed (offline, server down), not a field problem.
+  const [sendFailed, setSendFailed] = useState(false);
+  // Blocks a second submit before React re-renders the disabled button.
+  const sending = useRef(false);
 
   const pkg = packages.find((p) => p.slug === slug)!;
   const amount = Number(budget);
@@ -38,6 +42,8 @@ export function EnquiryForm({
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sending.current) return;
+    setSendFailed(false);
     if (!budget || tooLow) {
       setErrors({
         budget: `The lowest budget for ${pkg.name} is ${formatNaira(pkg.startingPrice)}`,
@@ -45,18 +51,31 @@ export function EnquiryForm({
       setState("error");
       return;
     }
+    sending.current = true;
     setState("sending");
+    setErrors({});
     const body = Object.fromEntries(new FormData(e.currentTarget));
-    const res = await fetch("/api/enquiries", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...body, budget: amount }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (data.ok) setState("sent");
-    else {
-      setErrors(data.errors ?? {});
+    try {
+      const res = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...body, budget: amount }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.ok) {
+        setState("sent");
+      } else if (data.errors && Object.keys(data.errors).length > 0) {
+        setErrors(data.errors);
+        setState("error");
+      } else {
+        setSendFailed(true);
+        setState("error");
+      }
+    } catch {
+      setSendFailed(true);
       setState("error");
+    } finally {
+      sending.current = false;
     }
   }
 
@@ -241,10 +260,10 @@ export function EnquiryForm({
                 </span>
               </summary>
               <div className="mt-3 flex flex-col gap-4">
-                <Field label="Business name">
+                <Field label="Business name" hint={errors.business}>
                   <Input name="business" autoComplete="organization" placeholder="Ada's Bakes" />
                 </Field>
-                <Field label="About your project">
+                <Field label="About your project" hint={errors.message}>
                   <Textarea name="message" placeholder="What are you launching, and when?" />
                 </Field>
               </div>
@@ -254,7 +273,11 @@ export function EnquiryForm({
               {state === "sending" ? "Sending…" : "Send enquiry"}
             </Button>
             {state === "error" && (
-              <p className="text-warn text-sm">Please check the fields marked above.</p>
+              <p className="text-warn text-sm" role="alert">
+                {sendFailed
+                  ? "We couldn't send that. Please try again, or message the studio on WhatsApp."
+                  : "Please check the fields marked above."}
+              </p>
             )}
           </motion.form>
         )}
