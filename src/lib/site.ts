@@ -20,6 +20,9 @@ export const site = {
     // Numbers in international format; the footer shows them in local format.
     phone: "+2348153893502",
     whatsapp: "+2347044718284",
+    // The Telegram bot's username, without @ (set NEXT_PUBLIC_TELEGRAM_BOT in Vercel).
+    // While it is set, "chat with us" buttons open the bot instead of WhatsApp.
+    telegram: process.env.NEXT_PUBLIC_TELEGRAM_BOT?.replace(/^@/, "") ?? "",
     email: "",
     instagram: "",
     tiktok: "melissabranded_printing",
@@ -31,3 +34,23 @@ export const nav = [
   { href: "/#packages", label: "Packages" },
   { href: "/#work", label: "Our work" },
 ] as const;
+
+/** Where "chat with us" goes: the Telegram bot while it is set up, else WhatsApp. */
+export function chatChannel(): {
+  name: "Telegram" | "WhatsApp";
+  href: string;
+  handle: string;
+} | null {
+  const c = site.contact;
+  if (c.telegram) {
+    return { name: "Telegram", href: `https://t.me/${c.telegram}`, handle: `@${c.telegram}` };
+  }
+  if (c.whatsapp) {
+    return {
+      name: "WhatsApp",
+      href: `https://wa.me/${c.whatsapp.replace(/\D/g, "")}`,
+      handle: c.whatsapp,
+    };
+  }
+  return null;
+}

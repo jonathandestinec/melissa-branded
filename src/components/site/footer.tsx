@@ -1,5 +1,5 @@
 import { Container } from "@/components/ui";
-import { site } from "@/lib/site";
+import { chatChannel, site } from "@/lib/site";
 
 /** +2347044718284 -> 0704 471 8284 (how people in Nigeria write and dial it). */
 function localNumber(intl: string) {
@@ -10,12 +10,15 @@ function localNumber(intl: string) {
 // Owner: Destine. Contact details live in src/lib/site.ts.
 export function Footer() {
   const c = site.contact;
+  const chat = chatChannel();
   const links = [
-    c.whatsapp && {
-      label: "WhatsApp",
-      value: localNumber(c.whatsapp),
-      href: `https://wa.me/${c.whatsapp.replace(/\D/g, "")}`,
-    },
+    chat?.name === "Telegram" && { label: "Telegram", value: chat.handle, href: chat.href },
+    chat?.name === "WhatsApp" &&
+      c.whatsapp && {
+        label: "WhatsApp",
+        value: localNumber(c.whatsapp),
+        href: `https://wa.me/${c.whatsapp.replace(/\D/g, "")}`,
+      },
     c.phone && { label: "Call", value: localNumber(c.phone), href: `tel:${c.phone}` },
     c.email && { label: "Email", value: c.email, href: `mailto:${c.email}` },
     c.tiktok && {
