@@ -184,7 +184,9 @@ export function CountUp({ value, className }: { value: number; className?: strin
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
   const reduce = useReducedMotion();
-  const mv = useMotionValue(reduce ? value : 0);
+  // Always start at 0 so the server and browser render the same text (no hydration
+  // mismatch for reduced-motion users); the effect below jumps or counts to the value.
+  const mv = useMotionValue(0);
   const text = useTransform(mv, (v) => naira.format(Math.round(v)));
 
   useEffect(() => {

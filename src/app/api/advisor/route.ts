@@ -19,11 +19,23 @@ import { advisorSchema } from "@/lib/validation";
 type AdvisorJson = { suggested?: string | null; message?: string };
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const TIMEOUT_MS = 12_000;
+const TIMEOUT_MS = 15_000;
 
 /** Asks OpenRouter (an OpenAI-style chat API) for the advice as JSON. */
 async function askOpenRouter(prompt: string, apiKey: string): Promise<AdvisorJson> {
-  const res = await fetch(OPENROUTER_URL, {
+  const deadline = Date.now() + TIMEOUT_MS;
+  let res = await callOpenRouter(prompt, apiKey, deadline);
+  // Free models are sometimes briefly overloaded (429/5xx): try once more.
+  if ((res.status === 429 || res.status >= 500) && deadline - Date.now() > 3000) {
+    res = await callOpenRouter(prompt, apiKey, deadline);
+  }
+  if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`);
+  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  return parseJson(data.choices?.[0]?.message?.content ?? "");
+}
+
+function callOpenRouter(prompt: string, apiKey: string, deadline: number) {
+  return fetch(OPENROUTER_URL, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -35,14 +47,13 @@ async function askOpenRouter(prompt: string, apiKey: string): Promise<AdvisorJso
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
       temperature: 0.4,
-      // Reasoning models (e.g. Nemotron) spend tokens thinking first; leave room for the answer.
+      // Reasoning models (e.g. Nemotron) otherwise think for 8-10s before answering.
+      // Turning it off answers in under a second; models without the option ignore it.
+      reasoning: { enabled: false },
       max_tokens: 1200,
     }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(Math.max(1000, deadline - Date.now())),
   });
-  if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`);
-  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  return parseJson(data.choices?.[0]?.message?.content ?? "");
 }
 
 async function askGemini(prompt: string, apiKey: string): Promise<AdvisorJson> {
