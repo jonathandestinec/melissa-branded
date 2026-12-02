@@ -10,31 +10,74 @@ import { advisorSchema } from "@/lib/validation";
  * POST /api/advisor
  * Owner: workstream E (AI advisor). Contract:
  *   body: AdvisorInput      200: AdvisorReply      400: { error }
- * Reads live prices on every call. Falls back to the rule-based advisor if Gemini
- * is not configured or fails.
+ * Reads live prices on every call. Uses OpenRouter when OPENROUTER_API_KEY is set,
+ * otherwise Gemini when GEMINI_API_KEY is set. Falls back to the rule-based advisor
+ * if neither is configured or the call fails.
  *
  * TODO(E): add a simple per-IP request limit (proposal: "stops abuse").
  */
+type AdvisorJson = { suggested?: string | null; message?: string };
+
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+const TIMEOUT_MS = 12_000;
+
+/** Asks OpenRouter (an OpenAI-style chat API) for the advice as JSON. */
+async function askOpenRouter(prompt: string, apiKey: string): Promise<AdvisorJson> {
+  const res = await fetch(OPENROUTER_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      "X-Title": "Melissa Branded",
+    },
+    body: JSON.stringify({
+      model: process.env.OPENROUTER_MODEL || "google/gemini-2.5-flash",
+      messages: [{ role: "user", content: prompt }],
+      response_format: { type: "json_object" },
+      temperature: 0.4,
+      max_tokens: 300,
+    }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`);
+  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  return parseJson(data.choices?.[0]?.message?.content ?? "");
+}
+
+async function askGemini(prompt: string, apiKey: string): Promise<AdvisorJson> {
+  const ai = new GoogleGenAI({ apiKey });
+  const res = await ai.models.generateContent({
+    model: process.env.GEMINI_MODEL ?? "gemini-2.5-flash",
+    contents: prompt,
+    config: { responseMimeType: "application/json", temperature: 0.4 },
+  });
+  return parseJson(res.text ?? "");
+}
+
+/** Some models wrap JSON in a code fence; take the first {...} block. */
+function parseJson(text: string): AdvisorJson {
+  const match = text.match(/\{[\s\S]*\}/);
+  return match ? (JSON.parse(match[0]) as AdvisorJson) : {};
+}
+
 export async function POST(req: Request) {
   const parsed = advisorSchema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
   const input = parsed.data;
   const packages = await getPackages();
-  const apiKey = process.env.GEMINI_API_KEY;
+  const openRouterKey = process.env.OPENROUTER_API_KEY;
+  const geminiKey = process.env.GEMINI_API_KEY;
 
-  if (!apiKey) return NextResponse.json(fallbackAdvice(input, packages));
+  if (!openRouterKey && !geminiKey) return NextResponse.json(fallbackAdvice(input, packages));
 
   try {
-    const ai = new GoogleGenAI({ apiKey });
-    const res = await ai.models.generateContent({
-      model: process.env.GEMINI_MODEL ?? "gemini-2.5-flash",
-      contents: buildAdvisorPrompt(input, packages),
-      config: { responseMimeType: "application/json", temperature: 0.4 },
-    });
-    const data = JSON.parse(res.text ?? "{}") as { suggested?: string | null; message?: string };
-    const valid = packages.some((p) => p.slug === data.suggested);
+    const prompt = buildAdvisorPrompt(input, packages);
+    const data = openRouterKey
+      ? await askOpenRouter(prompt, openRouterKey)
+      : await askGemini(prompt, geminiKey!);
     if (!data.message) throw new Error("Empty advisor reply");
+    const valid = packages.some((p) => p.slug === data.suggested);
 
     const reply: AdvisorReply = {
       suggested: valid ? (data.suggested as PackageSlug) : null,
@@ -43,7 +86,7 @@ export async function POST(req: Request) {
     };
     return NextResponse.json(reply);
   } catch (err) {
-    console.error("[advisor] Gemini failed, using fallback", err);
+    console.error("[advisor] AI reply failed, using fallback", err);
     return NextResponse.json(fallbackAdvice(input, packages));
   }
 }
