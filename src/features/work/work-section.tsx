@@ -236,30 +236,73 @@ const PALETTES = [
   { dark: "#2b46c8", light: "#f6c8de", cap: "#2b46c8" },
 ];
 
+const PAIRS = Math.ceil(works.length / 2);
+
+/** A small round arrow button that sits quietly beside the counter. */
+function StampArrow({ dir, onClick }: { dir: -1 | 1; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={dir < 0 ? "Previous works" : "Next works"}
+      className="flex size-8 items-center justify-center rounded-full border border-white/16 text-white/60 transition-colors hover:border-white/40 hover:text-white active:bg-white/10"
+    >
+      <svg
+        width="12"
+        height="12"
+        viewBox="0 0 12 12"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d={dir < 0 ? "M7.5 2.5L4 6l3.5 3.5" : "M4.5 2.5L8 6l-3.5 3.5"} />
+      </svg>
+    </button>
+  );
+}
+
+/**
+ * Phones: two stamps at a time. When the section first comes into view they swap
+ * through every pair once on their own and land back on the first; after that,
+ * the small arrows by the counter move between pairs.
+ */
 function Stamps({ onOpen }: { onOpen: (i: number) => void }) {
-  const [a, setA] = useState(0);
-  const [b, setB] = useState(1);
+  const [pair, setPair] = useState(0);
+  const [lower, setLower] = useState(0);
   const [real, setReal] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const inView = useInView(box, { once: true, amount: 0.4 });
 
+  // The top stamp changes first and the lower one a beat later, like a hard cut.
   useEffect(() => {
-    if (paused) return;
-    let t2: ReturnType<typeof setTimeout>;
-    const t = setInterval(() => {
-      setA((n) => (n + 2) % works.length);
-      t2 = setTimeout(() => setB((n) => (n + 2) % works.length), 200);
-    }, 1100);
-    return () => {
-      clearInterval(t);
-      clearTimeout(t2);
-    };
-  }, [paused]);
+    const t = setTimeout(() => setLower(pair), 200);
+    return () => clearTimeout(t);
+  }, [pair]);
 
-  const open = (i: number) => {
-    setPaused(true);
-    onOpen(i);
-    setTimeout(() => setPaused(false), 400);
+  // One run through every pair on first view, ending where it started.
+  useEffect(() => {
+    if (!inView || touched) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let step = 0;
+    const t = setInterval(() => {
+      step += 1;
+      setPair(step % PAIRS);
+      if (step >= PAIRS) clearInterval(t);
+    }, 1100);
+    return () => clearInterval(t);
+  }, [inView, touched]);
+
+  const go = (d: number) => {
+    setTouched(true);
+    setPair((p) => (p + d + PAIRS) % PAIRS);
   };
+
+  const a = (pair * 2) % works.length;
+  const b = (lower * 2 + 1) % works.length;
 
   return (
     <div className="bg-black px-6 pt-14 pb-12 md:hidden">
@@ -274,9 +317,18 @@ function Stamps({ onOpen }: { onOpen: (i: number) => void }) {
         </p>
       </div>
 
-      <div className="mx-auto mt-12 flex max-w-[340px] flex-col gap-1.5">
+      <div ref={box} className="mx-auto mt-12 flex max-w-[340px] flex-col gap-1.5">
         {[a, b].map((i, k) => (
-          <Stamp key={k} index={i} palette={PALETTES[i % 2]} real={real} onOpen={() => open(i)} />
+          <Stamp
+            key={k}
+            index={i}
+            palette={PALETTES[i % 2]}
+            real={real}
+            onOpen={() => {
+              setTouched(true);
+              onOpen(i);
+            }}
+          />
         ))}
         <div className="flex justify-end pt-2">
           <button
@@ -302,9 +354,17 @@ function Stamps({ onOpen }: { onOpen: (i: number) => void }) {
 
       <p className="mt-8 text-[11px] text-white/40">Tap a stamp to read its story</p>
       <div className="mt-3 flex items-center justify-between">
-        <p className="text-[13px] text-white/60">
-          0{(a % works.length) + 1} / 0{works.length}
-        </p>
+        <div className="flex items-center gap-2.5">
+          <StampArrow dir={-1} onClick={() => go(-1)} />
+          <p
+            aria-live="polite"
+            className="min-w-[64px] text-center text-[13px] text-white/60 tabular-nums"
+          >
+            0{a + 1}–0{a + 2}
+            <span className="text-white/35"> / 0{works.length}</span>
+          </p>
+          <StampArrow dir={1} onClick={() => go(1)} />
+        </div>
         <Link
           href="/enquire"
           className="flex h-12 items-center gap-2.5 rounded-full bg-white pr-2 pl-5 text-[15px] font-semibold text-[#111]"
