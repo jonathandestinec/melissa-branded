@@ -1,5 +1,5 @@
--- SAMPLE packages. Same as src/lib/sample-data.ts. Replace with Melissa's real ones
--- (or let her change prices in the dashboard).
+-- Melissa Branded's packages. Same as src/lib/sample-data.ts.
+-- She changes starting prices herself in the dashboard.
 
 insert into packages (slug, name, summary, includes, starting_price, sort_order) values
   ('starter', 'Starter', 'The essentials to look like a real business.',

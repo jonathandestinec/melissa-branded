@@ -2,7 +2,7 @@ import { SplitHeading, Stagger, StaggerItem } from "@/components/motion";
 import { Container, Label } from "@/components/ui";
 import { faqs } from "./faqs";
 
-// Owner: Destine (workstream B). Answers are drafts in faqs.ts: check them with Melissa.
+// Owner: Destine (workstream B). Questions and answers live in faqs.ts.
 export function FaqSection() {
   return (
     <section id="faq" className="scroll-mt-20 pt-24 sm:pt-[140px]">

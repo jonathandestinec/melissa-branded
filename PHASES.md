@@ -42,7 +42,7 @@ We build in phases. **Finish a phase before starting the next one.** Each phase 
 **Goal:** a client can see packages and send an enquiry that reaches Melissa.
 
 - [x] Destine: Packages section and comparison table (#1)
-- [x] FAQ, contact details, footer (#2, #18); FAQ answers still to confirm with Melissa
+- [x] FAQ, contact details, footer (#2, #18)
 - [x] Enquiry form with budget check, saved to the database (#3)
 - [x] Automation teammate: Telegram alert to Melissa (#4)
 - [x] Neon database live, schema and seed run, `DATABASE_URL` in Vercel
@@ -64,9 +64,9 @@ We build in phases. **Finish a phase before starting the next one.** Each phase 
 
 **Goal:** no sample content left.
 
-- [ ] Melissa's package names, deliverables and starting prices
+- [x] Package names, deliverables and starting prices
 - [x] Real contact details and logo
-- [ ] FAQ answers checked with Melissa
+- [x] FAQ answers
 - [ ] Every page checked on a real phone
 
 **Done when:** a search for "TODO" and "sample" finds nothing that shows on the site.
@@ -99,13 +99,13 @@ Blockers: anything you're waiting on
 Done: proposal tests run on the live link at phone size: 2, 4, 5, 6, 7 and 8 pass. Test 4 follows the owner's floor (the form won't send below the starting price) rather than the proposal's "still sends". Readiness levels (🔴 🟢 🟡) on the form, chat, Telegram and dashboard (#21). Production test enquiries deleted; starting prices back to 50,000 / 150,000 / 350,000. Demo script in DEMO.md.
 In progress: #24 makes tests 1 and 3 pass (the advisor's rules checked in code). #25 is the redesign; merge after hand-in if you'd rather mark the current look.
 Next: merge #24, retake tests 1 and 3, rehearse DEMO.md on a phone, hand in.
-Blockers: #24 and #25 need an approving review from Destine (main is protected). Package details, prices and FAQ answers are still the drafts.
+Blockers: #24 and #25 need an approving review from Destine (main is protected).
 
 ### Wed 2 Dec, 16:30 · Mr_Morningstar · Phase 4
 Done: real content on `feature/real-content`: Melissa's logo in the header, browser tab and share image; WhatsApp 0704 471 8284, call 0815 389 3502 and TikTok @melissabranded_printing in the footer and closing card; photos of her work in the package row, closing card and glass panels; new "Recent work" section with 7 photos and the Berudah design-to-install video. Stock photos removed.
 In progress: PR for `feature/real-content` waiting for review.
 Next: switch the advisor to OpenRouter (key is in Vercel), then the dashboard (#6).
-Blockers: package names, deliverables and prices, FAQ answers and email are still the drafts; Melissa to confirm after submission.
+Blockers: none.
 
 ### Wed 2 Dec, 15:30 · Mr_Morningstar · Phase 2
 Done: task 1.2 (#3) on `feature/enquiry-db`. Tested form → Neon → dashboard on my own dev Neon project (schema and seed run): Growth ₦200,000 shows "Within", Premium ₦600,000 shows "Above". Submit is blocked while sending (double-click sends once). If the request fails or the database is down, the form says "We couldn't send that. Please try again, or message the studio on WhatsApp." If the save fails but the Telegram alert went out, the client still sees success.

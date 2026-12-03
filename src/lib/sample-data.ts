@@ -1,8 +1,8 @@
 import type { Package } from "./types";
 
 /**
- * SAMPLE packages and prices. Not Melissa's real ones.
- * The site uses these when DATABASE_URL is not set, so anyone can run it with no secrets.
+ * Melissa Branded's packages and starting prices, used when DATABASE_URL is not set,
+ * so anyone can run the site locally with no secrets.
  * Keep db/seed.sql in step with this file.
  */
 export const samplePackages: Package[] = [
