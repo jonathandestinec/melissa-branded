@@ -7,7 +7,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "What is the difference between the packages?",
-    a: "Each package includes everything in the one before it, plus more. The comparison table under Packages shows exactly what is in each one.",
+    a: "Each package includes everything in the one before it, plus more. Each page of the packages book lists exactly what it adds.",
   },
   {
     q: "Why does branding cost this much?",

@@ -1,25 +1,20 @@
 "use client";
 
+import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
-import { ease, Reveal, SplitHeading } from "@/components/motion";
-import {
-  Button,
-  Field,
-  GlassCard,
-  GlassPanel,
-  GlassRow,
-  Input,
-  Select,
-  Textarea,
-} from "@/components/ui";
+import { ease } from "@/components/motion";
 import { bestPackageFor, budgetFlag } from "@/lib/budget";
 import { formatNaira } from "@/lib/format";
 import { chatChannel } from "@/lib/site";
 import type { Package, PackageSlug, Readiness } from "@/lib/types";
 import { readinessOptions } from "./readiness";
 
-// Owner: Destine (workstream C). Left: heading + live glass summary. Right: the form.
+const field =
+  "w-full border-0 border-b-[1.5px] border-fern bg-transparent px-0 py-2 text-base text-forest outline-none transition-colors placeholder:text-[#8a9a8c] focus:border-forest";
+const label = "text-[13px] text-[#4d5a50]";
+
+// Owner: Destine (workstream C). One calm card: a ray burst, the studio, then the form.
 export function EnquiryForm({
   packages,
   initialPackage,
@@ -91,113 +86,176 @@ export function EnquiryForm({
   }
 
   const flagNote =
-    flag === "below"
-      ? `below ${pkg.name}`
-      : flag === "within"
-        ? `fits ${pkg.name}`
-        : flag === "above"
-          ? "room to spare"
-          : undefined;
+    flag === "within"
+      ? `Fits ${pkg.name}. Melissa will confirm your exact quote.`
+      : flag === "above"
+        ? `Room to spare for ${pkg.name}. Melissa can suggest extras.`
+        : null;
 
   return (
-    <div className="mt-10 flex flex-col gap-12 lg:flex-row lg:items-start lg:gap-[72px]">
-      <div className="min-w-0 flex-1">
-        <SplitHeading
-          as="h1"
-          onLoad
-          text="Tell us about your business"
-          className="text-[38px] leading-[1.06] sm:text-[56px]"
+    <motion.div
+      initial={{ opacity: 0, y: 30, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 1.2, ease: [0.2, 0.8, 0.2, 1] }}
+      className="bg-sage relative w-full max-w-[520px] overflow-hidden rounded-[28px] shadow-[0_40px_90px_rgb(0_0_0/.35)] sm:rounded-[30px]"
+    >
+      {/* The ray burst over the forest header. */}
+      <div className="bg-forest relative h-[150px] overflow-hidden sm:h-[196px]">
+        <motion.svg
+          viewBox="0 0 460 196"
+          preserveAspectRatio="xMinYMax slice"
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full"
+          animate={{ rotate: [0, 2.5, 0] }}
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+          style={{ originX: "72px", originY: "196px" }}
+        >
+          <g stroke="#ff9a52" strokeWidth="9" strokeDasharray="26 14" fill="none">
+            {[
+              [72, -20],
+              [126, -20],
+              [184, -10],
+              [250, 0],
+              [318, 20],
+              [390, 52],
+              [470, 96],
+              [480, 150],
+              [20, -20],
+              [-30, 0],
+            ].map(([x, y], i) => (
+              <path key={i} d={`M72 196 L${x} ${y}`} />
+            ))}
+          </g>
+          <g stroke="#ffd2b0" strokeWidth="4" strokeDasharray="10 22" fill="none" opacity=".7">
+            {[
+              [100, -20],
+              [156, -16],
+              [218, -6],
+              [286, 10],
+              [356, 36],
+              [436, 74],
+              [480, 124],
+            ].map(([x, y], i) => (
+              <path key={i} d={`M72 196 L${x} ${y}`} />
+            ))}
+          </g>
+        </motion.svg>
+      </div>
+      <div
+        aria-hidden="true"
+        className="bg-forest border-sage absolute top-[100px] left-5 flex size-[92px] items-center justify-center rounded-full border-[6px] sm:top-[142px] sm:left-[22px] sm:size-[104px]"
+      >
+        <Image
+          src="/brand/logo-mark-light.png"
+          alt=""
+          width={62}
+          height={40}
+          className="h-9 w-auto sm:h-10"
         />
-        <Reveal
-          as="p"
-          delay={0.2}
-          className="text-body mt-4 max-w-[34ch] text-[17px] leading-relaxed"
-        >
-          Melissa will get back to you with ideas and your exact quote.
-        </Reveal>
-        <GlassPanel
-          photo="/work/event-banner.jpg"
-          className="mt-10 h-[400px] max-w-[520px] sm:h-[440px]"
-          stateKey={pkg.slug}
-        >
-          <GlassCard title={pkg.name} subtitle="Your package" />
-          <GlassRow label="Starts from" amount={pkg.startingPrice} />
-          {budget && <GlassRow label="Your budget" note={flagNote} amount={amount} />}
-        </GlassPanel>
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
         {state === "sent" ? (
           <motion.div
             key="sent"
-            initial={{ opacity: 0, scale: 0.96, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.7, ease }}
-            className="bg-mist rounded-media p-9 lg:w-[560px] lg:flex-none"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease }}
+            className="text-forest px-6 pt-16 pb-9 sm:px-8 sm:pt-[70px]"
             role="status"
           >
-            <motion.span
-              aria-hidden="true"
-              className="bg-ok-soft text-ok mb-5 flex size-12 items-center justify-center rounded-full"
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.25 }}
-            >
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <motion.path
-                  d="M5 12.5l4.5 4.5L19 7.5"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 0.5, ease, delay: 0.45 }}
-                />
-              </svg>
-            </motion.span>
-            <h2 className="text-3xl">Thanks, Melissa has your enquiry.</h2>
-            <p className="text-body mt-3">She&apos;ll be in touch soon to talk about your brand.</p>
+            <h1 className="text-[30px] leading-tight font-semibold! tracking-[-0.02em]!">
+              Sent. Thank you.
+            </h1>
+            <p className="mt-3 text-[17px] leading-normal text-[#4d5a50]">
+              Melissa has your enquiry and will reply with ideas and your exact quote. You can close
+              this page.
+            </p>
           </motion.div>
         ) : (
           <motion.form
             key="form"
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12, transition: { duration: 0.3 } }}
-            transition={{ duration: 0.9, ease, delay: 0.25 }}
             onSubmit={onSubmit}
             noValidate
-            className="bg-mist rounded-media shadow-card flex flex-col gap-5 p-6 sm:p-9 lg:w-[560px] lg:flex-none"
+            className="text-forest flex flex-col gap-5 px-6 pt-14 pb-7 sm:px-8 sm:pt-[62px]"
           >
-            <Field label="Package">
-              <Select
-                name="packageSlug"
-                value={slug}
-                onChange={(e) => setSlug(e.target.value as PackageSlug)}
-              >
-                {packages.map((p) => (
-                  <option key={p.slug} value={p.slug}>
-                    {p.name}, from {formatNaira(p.startingPrice)}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-[24px] font-semibold! tracking-[-0.02em]! sm:text-[26px]">
+                  Melissa Branded
+                </h1>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  role="img"
+                  aria-label="Verified studio"
+                >
+                  <path
+                    d="M10 1l2.4 1.8 3 .1.9 2.8 2.4 1.8-.9 2.8.9 2.8-2.4 1.8-.9 2.8-3 .1L10 19l-2.4-1.8-3-.1-.9-2.8L1.3 12.5l.9-2.8-.9-2.8 2.4-1.8.9-2.8 3-.1z"
+                    fill="#0f2a1f"
+                  />
+                  <path
+                    d="M6.5 10.2l2.3 2.3 4.7-4.8"
+                    stroke="#fff"
+                    strokeWidth="1.8"
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+              <p className="mt-1.5 text-[15px] leading-normal text-[#4d5a50]">
+                Share your business, what you need and your budget. Melissa replies with ideas and
+                your exact quote.
+              </p>
+            </div>
 
-            <Field
-              label="Your budget (₦)"
-              hint={
-                tooLow
-                  ? undefined
-                  : errors.budget || `At least ${formatNaira(pkg.startingPrice)} for ${pkg.name}`
-              }
-            >
-              <Input
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+              <label className="flex flex-col gap-1.5">
+                <span className={label}>Your name</span>
+                <input name="name" autoComplete="name" placeholder="Ada Okafor" className={field} />
+                {errors.name && <span className="text-warn text-sm">{errors.name}</span>}
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className={label}>Phone or WhatsApp</span>
+                <input
+                  name="contact"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  placeholder="0803 123 4567"
+                  className={field}
+                />
+                {errors.contact && <span className="text-warn text-sm">{errors.contact}</span>}
+              </label>
+            </div>
+
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className={label}>Package</legend>
+              <input type="hidden" name="packageSlug" value={slug} />
+              <div className="flex flex-wrap gap-2 pt-2">
+                {packages.map((p) => (
+                  <button
+                    key={p.slug}
+                    type="button"
+                    aria-pressed={p.slug === slug}
+                    onClick={() => setSlug(p.slug)}
+                    className={`h-9 rounded-full border-[1.5px] px-3.5 text-sm transition-colors ${
+                      p.slug === slug
+                        ? "border-forest bg-forest text-white"
+                        : "border-fern text-forest hover:border-forest"
+                    }`}
+                  >
+                    {p.name} · from {formatNaira(p.startingPrice)}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <label className="flex flex-col gap-1.5">
+              <span className={label}>Your budget (₦)</span>
+              <input
                 name="budget"
                 inputMode="numeric"
                 value={budget ? Number(budget).toLocaleString("en-NG") : ""}
@@ -206,62 +264,57 @@ export function EnquiryForm({
                   if (errors.budget) setErrors((prev) => ({ ...prev, budget: "" }));
                 }}
                 aria-invalid={tooLow || undefined}
-                placeholder="e.g. 100,000"
-                className={tooLow ? "border-[#e3a77d]" : ""}
+                placeholder={`At least ${formatNaira(pkg.startingPrice)} for ${pkg.name}`}
+                className={`${field} ${tooLow ? "border-[#e3a77d]" : ""}`}
               />
-            </Field>
+              {errors.budget && !tooLow && (
+                <span className="text-warn text-sm">{errors.budget}</span>
+              )}
+              {flagNote && !tooLow && <span className="text-ok text-[13px]">{flagNote}</span>}
+            </label>
             <AnimatePresence initial={false}>
               {tooLow && (
                 <motion.div
                   key="below"
                   initial={{ opacity: 0, height: 0, marginTop: -20 }}
-                  animate={{ opacity: 1, height: "auto", marginTop: -6 }}
+                  animate={{ opacity: 1, height: "auto", marginTop: -8 }}
                   exit={{ opacity: 0, height: 0, marginTop: -20 }}
                   transition={{ duration: 0.45, ease }}
                   className="overflow-hidden"
                   role="status"
                 >
-                  <div className="bg-orange-soft flex gap-3.5 rounded-2xl px-[18px] py-4">
-                    <span
-                      aria-hidden="true"
-                      className="bg-orange flex size-[22px] flex-none items-center justify-center rounded-full text-[13px] font-semibold text-white"
-                    >
-                      i
-                    </span>
-                    <p className="text-[15px] leading-normal text-[#5a3416]">
-                      {pkg.name} starts from {formatNaira(pkg.startingPrice)}, so your budget needs
-                      to be at least that.{" "}
-                      {fits ? (
-                        <>
-                          Your budget fits{" "}
-                          <button
-                            type="button"
-                            onClick={() => setSlug(fits.slug)}
-                            className="font-medium underline"
-                          >
-                            {fits.name}
-                          </button>
-                          , which starts from {formatNaira(fits.startingPrice)}.
-                        </>
-                      ) : (
-                        `Our packages start from ${formatNaira(packages[0].startingPrice)}.`
-                      )}
-                    </p>
-                  </div>
+                  <p className="rounded-xl bg-[#fff1e6] px-3.5 py-3 text-[13px] leading-[1.45] text-[#7a3a0c]">
+                    That is below {pkg.name}&apos;s starting price of{" "}
+                    {formatNaira(pkg.startingPrice)}.{" "}
+                    {fits ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setSlug(fits.slug)}
+                          className="font-semibold underline"
+                        >
+                          {fits.name}
+                        </button>{" "}
+                        (from {formatNaira(fits.startingPrice)}) fits your budget.
+                      </>
+                    ) : (
+                      `Our packages start from ${formatNaira(packages[0].startingPrice)}.`
+                    )}
+                  </p>
                 </motion.div>
               )}
             </AnimatePresence>
 
             <fieldset>
-              <legend className="text-navy text-sm font-medium">Where are you at?</legend>
+              <legend className={label}>Where are you at?</legend>
               <div className="mt-2 flex flex-col gap-2">
                 {readinessOptions.map((o) => (
                   <label
                     key={o.value}
-                    className={`flex cursor-pointer gap-3 rounded-[14px] border bg-white px-4 py-3.5 transition-[border-color,box-shadow] duration-300 ${
+                    className={`flex cursor-pointer gap-3 rounded-[14px] border-[1.5px] bg-white/70 px-3.5 py-3 transition-colors duration-300 ${
                       readiness === o.value
-                        ? "border-navy ring-navy/10 ring-4"
-                        : "border-line hover:border-[#c9c2b4]"
+                        ? "border-forest bg-white"
+                        : "border-fern hover:border-[#9fb39c]"
                     }`}
                   >
                     <input
@@ -273,35 +326,24 @@ export function EnquiryForm({
                         setReadiness(o.value);
                         if (errors.readiness) setErrors((prev) => ({ ...prev, readiness: "" }));
                       }}
-                      className="accent-navy mt-1 size-4 flex-none"
+                      className="accent-forest mt-1 size-4 flex-none"
                     />
                     <span>
-                      <span className="text-navy block text-[15px] font-medium">{o.label}</span>
-                      <span className="text-muted block text-sm leading-snug">{o.detail}</span>
+                      <span className="block text-[15px] font-medium">{o.label}</span>
+                      <span className="block text-[13px] leading-snug text-[#4d5a50]">
+                        {o.detail}
+                      </span>
                     </span>
                   </label>
                 ))}
               </div>
               {errors.readiness && (
-                <span className="text-warn animate-fade-up mt-1.5 block text-sm">
-                  {errors.readiness}
-                </span>
+                <span className="text-warn mt-1.5 block text-sm">{errors.readiness}</span>
               )}
             </fieldset>
 
-            <Field label="Your name" hint={errors.name}>
-              <Input name="name" autoComplete="name" placeholder="Ada Okafor" />
-            </Field>
-            <Field label="Phone or WhatsApp" hint={errors.contact}>
-              <Input
-                name="contact"
-                autoComplete="tel"
-                inputMode="tel"
-                placeholder="0803 123 4567"
-              />
-            </Field>
             {/* Only what Melissa needs to reply is asked up front. */}
-            <details className="group border-line border-t pt-4">
+            <details className="group border-fern border-t pt-3">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
                 More details (optional)
                 <span
@@ -311,19 +353,41 @@ export function EnquiryForm({
                   +
                 </span>
               </summary>
-              <div className="mt-3 flex flex-col gap-4">
-                <Field label="Business name" hint={errors.business}>
-                  <Input name="business" autoComplete="organization" placeholder="Ada's Bakes" />
-                </Field>
-                <Field label="About your project" hint={errors.message}>
-                  <Textarea name="message" placeholder="What are you launching, and when?" />
-                </Field>
+              <div className="mt-3 flex flex-col gap-5">
+                <label className="flex flex-col gap-1.5">
+                  <span className={label}>Business name</span>
+                  <input
+                    name="business"
+                    autoComplete="organization"
+                    placeholder="Ada's Bakes"
+                    className={field}
+                  />
+                  {errors.business && <span className="text-warn text-sm">{errors.business}</span>}
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className={label}>What do you need?</span>
+                  <textarea
+                    name="message"
+                    placeholder="A logo and flyers for my bakery"
+                    className={`${field} h-[72px] resize-none`}
+                  />
+                  {errors.message && <span className="text-warn text-sm">{errors.message}</span>}
+                </label>
               </div>
             </details>
 
-            <Button type="submit" disabled={state === "sending" || tooLow} className="self-start">
-              {state === "sending" ? "Sending…" : "Send enquiry"}
-            </Button>
+            <div className="flex flex-col-reverse items-stretch gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-center text-[13px] text-[#4d5a50] sm:text-left">
+                {packages.length} packages · from {formatNaira(packages[0]?.startingPrice ?? 0)}
+              </p>
+              <button
+                type="submit"
+                disabled={state === "sending" || tooLow}
+                className="bg-forest hover:bg-orange h-12 rounded-full px-6 text-[15px] font-semibold text-white transition-[background-color,transform] duration-300 hover:-translate-y-px disabled:opacity-50 disabled:hover:translate-y-0"
+              >
+                {state === "sending" ? "Sending…" : "Send to Melissa"}
+              </button>
+            </div>
             {state === "error" && (
               <p className="text-warn text-sm" role="alert">
                 {sendFailed
@@ -334,6 +398,6 @@ export function EnquiryForm({
           </motion.form>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }

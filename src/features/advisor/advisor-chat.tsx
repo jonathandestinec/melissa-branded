@@ -1,11 +1,14 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { ease } from "@/components/motion";
+import { Portal } from "@/components/site/portal";
 import { formatNaira } from "@/lib/format";
 import { readinessOptions } from "@/features/enquiry/readiness";
+import { OPEN_ADVISOR } from "./open-advisor";
 import type { AdvisorInput, AdvisorReply, Package, PackageSlug, Readiness } from "@/lib/types";
 
 type Msg =
@@ -31,14 +34,37 @@ const AFTER_READINESS: Record<Readiness, string> = {
   enquiry: "Sure. Send your details whenever you like, and Melissa will reply.",
 };
 
-const GREETING = "Hi! I can help you pick the right package. What does your business do?";
+const GREETING =
+  "Hi, I\u2019m Melissa\u2019s package advisor. What does your business do, and what do you need first?";
 const EXAMPLES = ["Bakery", "Fashion brand", "Hair salon", "Restaurant"];
 const TEASER_KEY = "advisor-teaser-seen";
 
+/** How far along the conversation is, from 0 (just opened) to 4 (ready to send). */
+const STAGE: Record<Step, number> = {
+  business: 0,
+  size: 1,
+  budget: 2,
+  thinking: 2,
+  readiness: 3,
+  done: 4,
+};
+
+/** The lake grows warmer, clearer and brighter as the conversation moves toward a choice. */
+const GRADES = [
+  { filter: "hue-rotate(185deg) saturate(.45) brightness(.42) blur(7px)", scale: 1.12 },
+  { filter: "hue-rotate(150deg) saturate(.55) brightness(.52) blur(5px)", scale: 1.09 },
+  { filter: "hue-rotate(95deg) saturate(.7) brightness(.62) blur(3px)", scale: 1.06 },
+  { filter: "hue-rotate(35deg) saturate(.9) brightness(.74) blur(1.2px)", scale: 1.03 },
+  { filter: "hue-rotate(0deg) saturate(1.1) brightness(.88) blur(0px)", scale: 1 },
+];
+const STEP_LABELS = ["Need", "Budget", "Package", "Send"];
+
 /**
- * Owner: Destine (workstream E). The package advisor as a chat bubble.
+ * Owner: Destine (workstream E). The package advisor, full screen over a calm lake.
  * Three questions (business, size, budget), then the advisor's answer, then how ready
- * they are, and a button to that package's enquiry form. Phones get a bottom sheet; desktop a panel above the button.
+ * they are, and a button to that package's enquiry form. The lake behind the chat
+ * warms and clears as the client gets closer to a choice. Any button can open it
+ * with openAdvisor().
  */
 export function AdvisorChat({ packages }: { packages: Package[] }) {
   const [open, setOpen] = useState(false);
@@ -60,8 +86,13 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
       seen = sessionStorage.getItem(TEASER_KEY) === "1";
     } catch {}
     if (seen) return;
-    const t = setTimeout(() => setTeaser(true), 2500);
-    return () => clearTimeout(t);
+    const show = setTimeout(() => setTeaser(true), 2500);
+    // It tucks itself away again, so it never sits over the page for long.
+    const hide = setTimeout(() => setTeaser(false), 9500);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+    };
   }, []);
 
   function hideTeaser() {
@@ -81,8 +112,27 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.documentElement.style.overflow = prev;
+    };
   }, [open]);
+
+  // Buttons elsewhere on the page (hero, header, packages) open the advisor.
+  useEffect(() => {
+    const onOpen = () => openChat();
+    window.addEventListener(OPEN_ADVISOR, onOpen);
+    return () => window.removeEventListener(OPEN_ADVISOR, onOpen);
+  });
+
+  // Other pages link here with #advisor, so it opens on arrival.
+  useEffect(() => {
+    if (window.location.hash !== "#advisor") return;
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+    setOpen(true);
+  }, []);
 
   function openChat() {
     hideTeaser();
@@ -201,230 +251,289 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
 
   const budgetStep = step === "budget";
   const locked = step === "size" || step === "thinking" || step === "readiness" || step === "done";
+  const stage = STAGE[step];
+  const grade = GRADES[stage];
+
+  const chip =
+    "rounded-full bg-white/16 px-4 py-2.5 text-[15px] text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/.22)] backdrop-blur-[14px] transition-[background-color,transform] duration-300 hover:-translate-y-0.5 hover:bg-white/30";
 
   return (
-    <div
-      className="fixed z-50 flex flex-col items-end gap-3"
-      style={{
-        right: "max(16px, env(safe-area-inset-right, 0px))",
-        bottom: "calc(16px + env(safe-area-inset-bottom, 0px))",
-      }}
-    >
-      {/* Phones: dim the page behind the sheet; tapping it closes the chat. */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            key="backdrop"
-            aria-hidden="true"
-            onClick={close}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-[rgb(22_33_58/0.35)] sm:hidden"
-          />
-        )}
-      </AnimatePresence>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            key="panel"
-            role="dialog"
-            aria-label="Package advisor chat"
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.98, transition: { duration: 0.2 } }}
-            transition={{ duration: 0.4, ease }}
-            className="shadow-card fixed inset-x-0 bottom-0 flex h-[85dvh] origin-bottom-right flex-col overflow-hidden rounded-t-[28px] bg-white sm:static sm:h-[560px] sm:max-h-[calc(100dvh-120px)] sm:w-[380px] sm:rounded-[28px]"
-          >
-            <header className="bg-navy flex items-center gap-3 px-5 py-4 text-white">
-              <span
-                aria-hidden="true"
-                className="bg-orange flex size-9 flex-none items-center justify-center rounded-full"
-              >
-                <ChatIcon />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">Package advisor</p>
-                <p className="text-sm text-[#c3cad8]">AI help to find the right package</p>
-              </div>
+    <>
+      <div
+        className="fixed z-40 flex flex-col items-end gap-3"
+        style={{
+          right: "max(16px, env(safe-area-inset-right, 0px))",
+          bottom: "calc(16px + env(safe-area-inset-bottom, 0px))",
+        }}
+      >
+        <AnimatePresence>
+          {teaser && !open && (
+            <motion.div
+              key="teaser"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8, transition: { duration: 0.2 } }}
+              transition={{ duration: 0.5, ease }}
+              className="relative flex max-w-[260px] items-start gap-2 rounded-2xl rounded-br-md bg-white py-3 pr-2 pl-4 text-[15px] text-[#111] shadow-[0_20px_50px_rgb(0_0_0/.4)]"
+            >
+              <button type="button" onClick={openChat} className="text-left">
+                Not sure which package fits? <span className="font-semibold">Ask the advisor.</span>
+              </button>
               <button
                 type="button"
-                onClick={close}
-                aria-label="Close chat"
-                className="flex size-10 items-center justify-center rounded-full transition-colors hover:bg-white/10"
+                onClick={hideTeaser}
+                aria-label="Hide hint"
+                className="flex size-7 flex-none items-center justify-center rounded-full text-[#666] hover:text-[#111]"
               >
-                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.8" />
+                <svg width="10" height="10" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="2" />
                 </svg>
               </button>
-            </header>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-            <div
-              ref={list}
-              className="bg-mist flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 py-5"
-              aria-live="polite"
+        <button
+          ref={launcher}
+          type="button"
+          onClick={openChat}
+          aria-haspopup="dialog"
+          className="flex min-h-14 items-center gap-2.5 rounded-full bg-white py-2 pr-5 pl-2 text-[15px] font-semibold text-[#111] shadow-[0_12px_32px_rgb(0_0_0/.45)] transition-transform duration-300 hover:-translate-y-0.5 motion-reduce:transform-none"
+        >
+          <span className="bg-orange flex size-10 items-center justify-center rounded-full">
+            <ChatIcon />
+          </span>
+          Find my package
+        </button>
+      </div>
+
+      <Portal>
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              key="advisor"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Package advisor chat"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.35 } }}
+              transition={{ duration: 0.6, ease }}
+              className="fixed inset-0 z-[65] flex flex-col overflow-hidden bg-[#05070b] font-sans text-white"
             >
-              {messages.map((m, i) => (
-                <Bubble key={i} msg={m} packages={packages} onRetry={retryBudget} />
-              ))}
-              {step === "business" && messages.length === 1 && (
-                <div className="flex flex-wrap gap-2 pl-1">
-                  {EXAMPLES.map((ex) => (
-                    <button
-                      key={ex}
-                      type="button"
-                      onClick={() => send(ex)}
-                      className="rounded-pill border-line text-navy hover:border-navy border bg-white px-3.5 py-2 text-sm transition-colors"
-                    >
-                      {ex}
-                    </button>
-                  ))}
+              <video
+                src="/video/lake.mp4"
+                poster="/video/lake-still.jpg"
+                autoPlay
+                muted
+                loop
+                playsInline
+                aria-hidden="true"
+                className="absolute inset-0 h-full w-full object-cover transition-[filter,transform] duration-[2600ms] ease-[cubic-bezier(.4,0,.2,1)]"
+                style={{ filter: grade.filter, transform: `scale(${grade.scale})` }}
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 mix-blend-screen transition-opacity duration-[2600ms]"
+                style={{
+                  background:
+                    "radial-gradient(70% 55% at 50% 100%, rgb(255 150 60 / .55), transparent)",
+                  opacity: stage / 4,
+                }}
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/.45),transparent_22%,transparent_62%,rgb(0_0_0/.55))]"
+              />
+
+              <header
+                className="relative flex h-16 flex-none items-center justify-between gap-4 px-4 sm:h-[84px] sm:px-10"
+                style={{ marginTop: "env(safe-area-inset-top, 0px)" }}
+              >
+                <div className="flex items-center gap-2.5">
+                  <Image src="/brand/logo-mark-light.png" alt="" width={36} height={23} />
+                  <span className="text-[16px] font-semibold tracking-[-0.02em] sm:text-[17px]">
+                    Package advisor
+                  </span>
                 </div>
-              )}
-              {step === "size" && (
-                <div className="flex flex-wrap gap-2 pl-1">
-                  {SIZES.map((o) => (
-                    <button
-                      key={o.value}
-                      type="button"
-                      onClick={() => chooseSize(o)}
-                      className="rounded-pill border-line text-navy hover:border-navy border bg-white px-3.5 py-2 text-sm transition-colors"
-                    >
-                      {o.label}
-                    </button>
+                <ol className="flex items-center gap-2.5 sm:gap-[18px]" aria-label="Progress">
+                  {STEP_LABELS.map((l, i) => (
+                    <li key={l} className="flex items-center gap-2">
+                      <span
+                        className="size-1.5 rounded-full transition-[background-color,box-shadow] duration-[1200ms]"
+                        style={
+                          i < stage
+                            ? { background: "#ffb27a", boxShadow: "0 0 12px #ff9a52" }
+                            : { background: "rgb(255 255 255 / .3)" }
+                        }
+                      />
+                      <span
+                        className={`hidden font-mono text-[11px] tracking-[0.14em] uppercase transition-colors duration-[1200ms] md:inline ${
+                          i < stage ? "text-[#ffd9bf]" : "text-white/50"
+                        }`}
+                      >
+                        {l}
+                        <span className="sr-only">{i < stage ? " (done)" : ""}</span>
+                      </span>
+                    </li>
                   ))}
-                </div>
-              )}
-              {step === "readiness" && (
-                <div className="flex flex-col gap-2">
-                  {readinessOptions.map((o) => (
-                    <button
-                      key={o.value}
-                      type="button"
-                      onClick={() => chooseReadiness(o.value)}
-                      className="border-line hover:border-navy rounded-2xl border bg-white px-4 py-3 text-left transition-colors"
-                    >
-                      <span className="text-navy block text-[15px] font-medium">{o.label}</span>
-                      <span className="text-muted block text-sm leading-snug">{o.detail}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-              {step === "thinking" && (
-                <div className="flex gap-1.5 self-start rounded-[18px] rounded-bl-md bg-white px-4 py-3.5">
-                  {[0, 1, 2].map((d) => (
-                    <span
-                      key={d}
-                      className="bg-muted size-2 animate-bounce rounded-full motion-reduce:animate-none"
-                      style={{ animationDelay: `${d * 150}ms` }}
-                    />
-                  ))}
-                  <span className="sr-only">Thinking…</span>
-                </div>
-              )}
-              {step === "done" && (
+                </ol>
                 <button
                   type="button"
-                  onClick={restart}
-                  className="text-navy self-start text-sm font-medium underline underline-offset-4"
+                  onClick={close}
+                  aria-label="Close the advisor"
+                  className="flex size-11 items-center justify-center rounded-full bg-white/14 transition-colors hover:bg-white/25"
                 >
-                  Ask about another business
-                </button>
-              )}
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                send(draft);
-              }}
-              className="border-line flex items-center gap-2 border-t bg-white p-3"
-              style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}
-            >
-              <label htmlFor="advisor-chat-input" className="sr-only">
-                {budgetStep ? "Your budget in naira" : "What does your business do?"}
-              </label>
-              <input
-                id="advisor-chat-input"
-                ref={input}
-                value={
-                  budgetStep && draft
-                    ? Number(draft.replace(/\D/g, "")).toLocaleString("en-NG")
-                    : draft
-                }
-                onChange={(e) =>
-                  setDraft(budgetStep ? e.target.value.replace(/\D/g, "") : e.target.value)
-                }
-                inputMode={budgetStep ? "numeric" : "text"}
-                maxLength={80}
-                disabled={locked}
-                placeholder={
-                  locked ? "Tap a button above" : budgetStep ? "e.g. 150,000" : "e.g. I sell cakes"
-                }
-                className="border-line text-ink placeholder:text-muted focus:border-blue focus:ring-blue/15 h-12 min-w-0 flex-1 rounded-full border bg-white px-4 text-base focus:ring-4 focus:outline-none disabled:opacity-60"
-              />
-              <button
-                type="submit"
-                aria-label="Send"
-                disabled={!draft.trim() || locked}
-                className="bg-navy flex size-12 flex-none items-center justify-center rounded-full text-white transition-opacity disabled:opacity-40"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    d="M4 12h15M13 6l6 6-6 6"
-                    stroke="currentColor"
-                    strokeWidth="2"
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth="1.8"
                     strokeLinecap="round"
-                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 3l10 10M13 3L3 13" />
+                  </svg>
+                </button>
+              </header>
+
+              <div
+                ref={list}
+                className="no-scrollbar relative min-h-0 flex-1 overflow-y-auto px-4 sm:px-10"
+                aria-live="polite"
+              >
+                <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col justify-end gap-3.5 py-6">
+                  {messages.map((m, i) => (
+                    <Bubble key={i} msg={m} packages={packages} onRetry={retryBudget} />
+                  ))}
+                  {step === "thinking" && (
+                    <div className="flex w-[64px] gap-1 self-start rounded-[22px] rounded-bl-md bg-white/12 px-5 py-4 shadow-[inset_0_0_0_1px_rgb(255_255_255/.14)] backdrop-blur-[18px]">
+                      {[0, 1, 2].map((d) => (
+                        <span
+                          key={d}
+                          className="size-1.5 animate-bounce rounded-full bg-white motion-reduce:animate-none"
+                          style={{ animationDelay: `${d * 150}ms` }}
+                        />
+                      ))}
+                      <span className="sr-only">Thinking…</span>
+                    </div>
+                  )}
+                  {step === "done" && (
+                    <button
+                      type="button"
+                      onClick={restart}
+                      className="self-start text-sm font-medium text-white/80 underline underline-offset-4 hover:text-white"
+                    >
+                      Ask about another business
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div
+                className="relative mx-auto w-full max-w-[760px] flex-none px-4 pt-2 sm:px-0"
+                style={{ paddingBottom: "max(20px, env(safe-area-inset-bottom, 0px))" }}
+              >
+                <div className="mb-3.5 flex min-h-[42px] flex-wrap gap-2.5">
+                  {step === "business" &&
+                    messages.length === 1 &&
+                    EXAMPLES.map((ex) => (
+                      <button key={ex} type="button" onClick={() => send(ex)} className={chip}>
+                        {ex}
+                      </button>
+                    ))}
+                  {step === "size" &&
+                    SIZES.map((o) => (
+                      <button
+                        key={o.value}
+                        type="button"
+                        onClick={() => chooseSize(o)}
+                        className={chip}
+                      >
+                        {o.label}
+                      </button>
+                    ))}
+                  {step === "readiness" &&
+                    readinessOptions.map((o) => (
+                      <button
+                        key={o.value}
+                        type="button"
+                        onClick={() => chooseReadiness(o.value)}
+                        className={`${chip} w-full rounded-2xl text-left sm:w-auto`}
+                        title={o.detail}
+                      >
+                        <span className="block font-medium">{o.label}</span>
+                        <span className="block text-[13px] leading-snug text-white/70 sm:hidden">
+                          {o.detail}
+                        </span>
+                      </button>
+                    ))}
+                </div>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    send(draft);
+                  }}
+                  className="flex h-[60px] items-center rounded-full bg-white/12 pr-2 pl-6 shadow-[inset_0_0_0_1px_rgb(255_255_255/.2)] backdrop-blur-[20px]"
+                >
+                  <label htmlFor="advisor-chat-input" className="sr-only">
+                    {budgetStep ? "Your budget in naira" : "What does your business do?"}
+                  </label>
+                  <input
+                    id="advisor-chat-input"
+                    ref={input}
+                    value={
+                      budgetStep && draft
+                        ? Number(draft.replace(/\D/g, "")).toLocaleString("en-NG")
+                        : draft
+                    }
+                    onChange={(e) =>
+                      setDraft(budgetStep ? e.target.value.replace(/\D/g, "") : e.target.value)
+                    }
+                    inputMode={budgetStep ? "numeric" : "text"}
+                    maxLength={80}
+                    disabled={locked}
+                    placeholder={
+                      locked
+                        ? "Tap an answer above"
+                        : budgetStep
+                          ? "e.g. 150,000"
+                          : "Type your answer…"
+                    }
+                    className="min-w-0 flex-1 bg-transparent text-base text-white outline-none placeholder:text-white/55 disabled:opacity-60"
                   />
-                </svg>
-              </button>
-            </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {teaser && !open && (
-          <motion.div
-            key="teaser"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8, transition: { duration: 0.2 } }}
-            transition={{ duration: 0.5, ease }}
-            className="shadow-card text-navy relative flex max-w-[260px] items-start gap-2 rounded-2xl rounded-br-md bg-white py-3 pr-2 pl-4 text-[15px]"
-          >
-            <button type="button" onClick={openChat} className="text-left">
-              Not sure which package fits? <span className="font-semibold">Ask our AI.</span>
-            </button>
-            <button
-              type="button"
-              onClick={hideTeaser}
-              aria-label="Hide hint"
-              className="text-muted hover:text-navy flex size-7 flex-none items-center justify-center rounded-full"
-            >
-              <svg width="10" height="10" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="2" />
-              </svg>
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <button
-        ref={launcher}
-        type="button"
-        onClick={open ? close : openChat}
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        className={`bg-navy rounded-pill flex min-h-14 items-center gap-2.5 py-2 pr-5 pl-2 text-[15px] font-semibold text-white shadow-[0_12px_32px_rgb(22_33_58/0.3)] transition-transform duration-300 hover:-translate-y-0.5 motion-reduce:transform-none ${open ? "max-sm:hidden" : ""}`}
-      >
-        <span className="bg-orange flex size-10 items-center justify-center rounded-full">
-          <ChatIcon />
-        </span>
-        Ask AI
-      </button>
-    </div>
+                  <button
+                    type="submit"
+                    aria-label="Send"
+                    disabled={!draft.trim() || locked}
+                    className="flex size-11 flex-none items-center justify-center rounded-full bg-white transition-opacity disabled:opacity-40"
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="#111"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M8 13V3M4 7l4-4 4 4" />
+                    </svg>
+                  </button>
+                </form>
+                <p className="mt-2.5 text-center text-[12px] text-white/55">
+                  The advisor suggests a package. Melissa confirms the exact price.
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </Portal>
+    </>
   );
 }
 
@@ -439,46 +548,72 @@ function Bubble({
 }) {
   if (msg.from === "user") {
     return (
-      <p className="bg-navy max-w-[85%] self-end rounded-[18px] rounded-br-md px-4 py-2.5 text-[15px] text-white">
+      <motion.p
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease }}
+        className="max-w-[85%] self-end rounded-[22px] rounded-br-md bg-white px-5 py-3 text-[16px] leading-[1.45] text-[#111] sm:max-w-[460px] sm:text-[17px]"
+      >
         {msg.text}
-      </p>
+      </motion.p>
     );
   }
   const reply = "reply" in msg ? msg.reply : null;
   const choose = "choose" in msg ? msg.choose : null;
   const pkg = packages.find((p) => p.slug === choose?.slug);
   return (
-    <div className="flex max-w-[88%] flex-col gap-2.5 self-start">
-      <p className="text-ink rounded-[18px] rounded-bl-md bg-white px-4 py-2.5 text-[15px] leading-relaxed">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease }}
+      className="flex max-w-[92%] flex-col gap-3 self-start sm:max-w-[560px]"
+    >
+      <p className="rounded-[22px] rounded-bl-md bg-white/12 px-5 py-4 text-[16px] leading-normal text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/.14)] backdrop-blur-[18px] sm:text-[17px]">
         {msg.text}
       </p>
       {choose && pkg && (
         <Link
           href={`/enquire?package=${pkg.slug}&ready=${choose.ready}`}
-          className="bg-orange hover:bg-orange-dark rounded-pill flex min-h-11 items-center justify-center gap-1.5 self-start px-5 text-[15px] font-semibold text-white transition-colors"
+          className="bg-orange flex h-[46px] items-center gap-2.5 self-start rounded-full pr-2 pl-5 text-[15px] font-semibold text-white transition-colors hover:bg-[#ff7d2e]"
         >
-          Choose {pkg.name}
-          <span className="font-normal opacity-90">· from {formatNaira(pkg.startingPrice)}</span>
+          Open my enquiry · {pkg.name} from {formatNaira(pkg.startingPrice)}
+          <span
+            aria-hidden="true"
+            className="flex size-8 items-center justify-center rounded-full bg-black/20"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="#fff"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </svg>
+          </span>
         </Link>
       )}
       {reply && !reply.suggested && (
         <div className="flex flex-wrap gap-2">
           <Link
             href="/#packages"
-            className="bg-navy rounded-pill flex min-h-11 items-center px-5 text-[15px] font-semibold text-white"
+            className="flex min-h-11 items-center rounded-full bg-white px-5 text-[15px] font-semibold text-[#111]"
           >
             See the packages
           </Link>
           <button
             type="button"
             onClick={onRetry}
-            className="bg-stock text-navy rounded-pill min-h-11 px-5 text-[15px] font-medium"
+            className="min-h-11 rounded-full bg-white/16 px-5 text-[15px] font-medium text-white backdrop-blur"
           >
             Try another budget
           </button>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }
 

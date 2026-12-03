@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Host_Grotesk, Source_Serif_4 } from "next/font/google";
+import { Geist_Mono, Host_Grotesk, Source_Serif_4, Unbounded } from "next/font/google";
 import { MotionProvider } from "@/components/motion";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -10,9 +10,20 @@ const heading = Source_Serif_4({
   variable: "--font-heading",
   subsets: ["latin"],
   axes: ["opsz"],
+  style: ["normal", "italic"],
 });
-const body = Host_Grotesk({ variable: "--font-body", subsets: ["latin"] });
+const body = Host_Grotesk({
+  variable: "--font-body",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+});
 const label = Geist_Mono({ variable: "--font-label", subsets: ["latin"] });
+// Unbounded is only for the OUR WORKs wordmark and work titles.
+const works = Unbounded({
+  variable: "--font-unbounded",
+  subsets: ["latin"],
+  weight: ["700", "800"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -41,7 +52,10 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     // Font variables go on <html> so the @theme tokens on :root can read them.
-    <html lang="en" className={`${body.variable} ${heading.variable} ${label.variable}`}>
+    <html
+      lang="en"
+      className={`${body.variable} ${heading.variable} ${label.variable} ${works.variable}`}
+    >
       <body>
         <MotionProvider>{children}</MotionProvider>
       </body>
