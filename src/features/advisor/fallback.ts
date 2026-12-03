@@ -1,5 +1,5 @@
-import { bestPackageFor } from "@/lib/budget";
-import type { AdvisorInput, AdvisorReply, Package } from "@/lib/types";
+import { bestPackageFor } from "../../lib/budget";
+import type { AdvisorInput, AdvisorReply, Package } from "../../lib/types";
 
 /**
  * Rule-based advisor used when Gemini is missing, slow or down, so the demo never breaks.
