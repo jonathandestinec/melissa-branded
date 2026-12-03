@@ -47,7 +47,7 @@ export default async function AdminPage() {
       </ul>
       {!hasDatabase && (
         <p className="rounded-card bg-orange-soft text-warn p-4 text-sm">
-          No database connected: showing sample prices and no enquiries. Set DATABASE_URL in
+          No database connected: showing the default prices and no enquiries. Set DATABASE_URL in
           .env.local.
         </p>
       )}

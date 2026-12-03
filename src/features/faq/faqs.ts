@@ -1,4 +1,4 @@
-// Answers follow the questions in the client brief. Melissa to confirm the wording.
+// Answers follow the questions in the client brief.
 // No prices here on purpose: starting prices change in the dashboard and are shown live.
 export const faqs: { q: string; a: string }[] = [
   {

@@ -5,7 +5,7 @@
 
 ## What it must do
 
-- FAQ that answers why branding costs what it does, what changes the final price, and upgrading later. Answers are drafts in `faqs.ts`: confirm them with Melissa.
+- FAQ that answers why branding costs what it does, what changes the final price, and upgrading later. Questions and answers live in `faqs.ts`.
 - Accordion that works with a keyboard and on phones.
 - Footer with real contact details (phone, WhatsApp link, email, Instagram, location) once Melissa sends them.
 

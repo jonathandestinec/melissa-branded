@@ -8,7 +8,7 @@ Website for **Melissa Branded**, a branding, printing and creative solutions stu
 - Enquiry form with a budget check, saved to the database, with a Telegram alert to the owner
 - Password-protected dashboard where the owner edits starting prices and tracks enquiries
 
-Group project, due **Thursday 3 December 2026**. Package names (Starter, Growth, Premium) and prices are **samples** until the owner sends hers.
+Group project, due **Thursday 3 December 2026**. Three packages: Starter, Growth and Premium, with starting prices the owner sets in the dashboard.
 
 ## Start here
 
@@ -30,7 +30,7 @@ cp .env.example .env.local   # Windows PowerShell: Copy-Item .env.example .env.l
 npm run dev
 ```
 
-Open http://localhost:3000. **It works with an empty `.env.local`:** the site uses sample packages, the advisor uses its built-in rules, and enquiries and Telegram alerts are printed in the terminal. Add keys only for the part you're working on (see `.env.example`).
+Open http://localhost:3000. **It works with an empty `.env.local`:** the site uses the default packages, the advisor uses its built-in rules, and enquiries and Telegram alerts are printed in the terminal. Add keys only for the part you're working on (see `.env.example`).
 
 ## Commands
 
