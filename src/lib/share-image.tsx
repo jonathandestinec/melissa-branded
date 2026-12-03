@@ -43,8 +43,8 @@ export async function renderShareImage(headline = "Your business, beautifully br
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        background: "#ffffff",
-        color: "#16213a",
+        background: "#f2eee6",
+        color: "#1f1d1b",
         padding: "56px 0 0 64px",
       }}
     >
