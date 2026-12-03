@@ -9,7 +9,7 @@ const LINES = [
   "Small budget.\nStill a real brand.",
 ];
 const SEEN_KEY = "intro-seen";
-const LINE_MS = 1300;
+const LINE_MS = 1650;
 
 /** Three leaf-shaped lenses of the same portrait, each refracting it at its own angle. */
 const LENSES = [
@@ -44,7 +44,7 @@ const LENSES = [
 
 /**
  * The first thing a visitor sees, once per visit: a portrait seen through refracting
- * lenses while three short lines swap, then it lifts away (about two seconds).
+ * lenses while three short lines swap, then it lifts away (about five seconds).
  * Skipped for people who ask for less motion.
  */
 export function IntroLoader() {
