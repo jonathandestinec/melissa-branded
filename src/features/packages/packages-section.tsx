@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Reveal } from "@/components/motion";
 import { openAdvisor } from "@/features/advisor/open-advisor";
 import { startsFrom } from "@/lib/format";
+import { CompareDetails } from "./compare-details";
 import type { Package, PackageSlug } from "@/lib/types";
 
 /** The headline on each page of the book, with the word the highlighter marks. */
@@ -175,6 +176,8 @@ export function PackagesSection({ packages }: { packages: Package[] }) {
           </AnimatePresence>
         </div>
       </Reveal>
+
+      <CompareDetails packages={sorted} />
 
       <div className="mt-14 text-center sm:mt-16 lg:mt-20">
         <p className="font-display text-[32px] leading-none tracking-[-0.01em] sm:text-[40px]">
