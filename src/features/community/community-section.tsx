@@ -16,10 +16,12 @@ export function CommunitySection() {
       className="mx-auto flex max-w-[1440px] flex-col items-center gap-10 px-4 py-20 sm:px-10 sm:py-28 lg:flex-row lg:justify-center lg:gap-24 lg:py-[120px]"
     >
       <Reveal className="w-full max-w-[560px] lg:w-[420px]">
-        <p className="text-[15px] text-white/55">After your package</p>
-        <p className="mt-3.5 text-[32px] leading-[1.08] font-semibold tracking-[-0.035em] sm:text-[40px]">
-          You don&apos;t just get files. You get a studio that stays.
+        <p className="font-mono text-[12px] tracking-[0.14em] text-white/50 uppercase">
+          After your package
         </p>
+        <h2 className="mt-4 text-[34px] leading-[1.06] sm:text-[44px] lg:text-[48px]">
+          You don&apos;t just get files. You get a studio that stays.
+        </h2>
         <p className="mt-4 text-[17px] leading-normal text-white/66 sm:text-[18px]">
           Reprints, new flyers and small changes go faster once Melissa knows your brand.
         </p>

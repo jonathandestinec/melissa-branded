@@ -148,7 +148,7 @@ export function FlipView({
               <p className="font-mono text-[13px] tracking-[0.12em] text-white/55">
                 0{index + 1} / 0{works.length}
               </p>
-              <h3 className="font-works mt-4 text-[30px] leading-[1.05] font-bold! tracking-normal! uppercase sm:text-[40px] lg:text-[46px]">
+              <h3 className="font-works! mt-4 text-[30px] leading-[1.05] font-bold! tracking-normal! uppercase sm:text-[40px] lg:text-[46px]">
                 {w.title}
               </h3>
               <p className="mt-5 text-[17px] leading-[1.5] text-white/78 sm:text-[20px]">

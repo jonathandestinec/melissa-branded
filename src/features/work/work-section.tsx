@@ -66,17 +66,17 @@ export function WorkSection() {
       <div className="mx-auto max-w-[1440px] px-4 sm:px-10 lg:px-[86px]">
         <motion.div
           style={{ y: titleY }}
-          className="flex flex-col gap-5 pt-20 pb-12 sm:pt-24 md:flex-row md:items-start md:justify-between md:pb-16 lg:pt-[104px]"
+          className="flex flex-col gap-5 pt-20 pb-12 sm:pt-24 md:pb-16 lg:flex-row lg:items-start lg:justify-between lg:gap-16 lg:pt-[104px]"
         >
           <h2
             id="work-title"
-            className="font-works text-[34px] leading-[1.02] font-bold! tracking-[0.01em]! text-[#3a1a0c]! sm:text-[44px] lg:text-[50px]"
+            className="flex-none text-[36px] leading-[1.04] text-[#3a1a0c]! sm:text-[48px] lg:text-[56px]"
           >
             View our
             <br />
             latest works
           </h2>
-          <p className="max-w-[560px] text-[18px] leading-[1.3] text-[#2a140a] italic sm:text-[22px] lg:mt-6 lg:text-[25px]">
+          <p className="max-w-[560px] text-[18px] leading-[1.35] text-[#2a140a] italic sm:text-[22px] lg:mt-6 lg:text-[24px]">
             Real pieces for real businesses, from the card in your hand to the bag your customer
             carries home.
           </p>
@@ -86,10 +86,9 @@ export function WorkSection() {
       {/* Tablet and desktop: the fan. */}
       <div className="mx-auto hidden max-w-[1440px] px-6 md:block lg:px-[59px]">
         <div className="relative rounded-[4px] bg-[#141110] px-[3%] pt-[7%] pb-[5%] shadow-[0_0_0_14px_rgb(190_150_120/.42)]">
-          <div className="flex items-start gap-[3%]">
-            <p className="mt-[2.2%] w-[19%] flex-none text-[clamp(13px,1.2vw,16px)] leading-[1.35] text-white/88 italic">
-              Real pieces Melissa designed and printed: fans, boxes, towels, banners, frames and
-              more.
+          <div className="flex items-start justify-center gap-[3%] lg:justify-start">
+            <p className="mt-[2.2%] hidden w-[19%] flex-none text-[clamp(13px,1.2vw,16px)] leading-[1.35] text-white/88 italic lg:block">
+              Fans, boxes, towels, banners, frames and more. Tap a card to see it up close.
             </p>
             <p
               aria-hidden="true"
@@ -313,7 +312,7 @@ function Stamps({ onOpen }: { onOpen: (i: number) => void }) {
           WORKs
         </p>
         <p className="w-[150px] text-right text-[13px] leading-[1.35] text-white/70 italic">
-          Real pieces for real businesses.
+          Fans, boxes, towels, banners, frames and more.
         </p>
       </div>
 
