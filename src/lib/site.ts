@@ -33,6 +33,8 @@ export const site = {
 export const nav = [
   { href: "/#packages", label: "Packages" },
   { href: "/#work", label: "Our work" },
+  { href: "/#process", label: "How it works" },
+  { href: "/#faq", label: "Questions" },
 ] as const;
 
 /** Where "chat with us" goes: the Telegram bot while it is set up, else WhatsApp. */
