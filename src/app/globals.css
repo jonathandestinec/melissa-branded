@@ -35,10 +35,47 @@
   --color-warn: #8a4310;
   --color-bad: #8a4310;
 
+  /* Dark site (the public pages). The admin keeps the cream tokens above. */
+  --color-night: #0b0b0c; /* page ground */
+  --color-coal: #141110; /* the works panel, dark text on light cards */
+  --color-cream: #fcfbf7; /* book pages and case study sheets */
+  --color-sand: #e2d8cc; /* hairlines on cream */
+  --color-clay: #a0522a; /* mono labels on cream */
+  --color-ember: #ffb27a; /* lit dots, focus on dark */
+  --color-forest: #0f2a1f; /* enquiry card header and ink */
+  --color-sage: #f1f7ee; /* enquiry card ground */
+  --color-fern: #c9d8c6; /* enquiry field lines */
+  --color-lime: #d9f45c; /* package tabs */
+  --color-lilac: #b9a6f5;
+  --color-pink: #f6a6d6;
+
   /* Type (fonts are loaded in src/app/layout.tsx) */
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
   --font-mono: var(--font-label);
+  --font-works: var(--font-unbounded); /* the OUR WORKs wordmark and work titles */
+
+  --animate-float: float 6s ease-in-out infinite;
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  --animate-wave: wave 1.1s ease-in-out infinite;
+  @keyframes wave {
+    0%,
+    100% {
+      transform: scaleY(0.45);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+  --animate-spin-slow: spin 14s linear infinite;
 
   /* Shape */
   --radius-media: 28px;
@@ -88,6 +125,32 @@
     outline: 2px solid var(--color-blue);
     outline-offset: 2px;
   }
+}
+
+/* Film grain laid over photos and dark grounds. */
+@utility grain {
+  background-image: url("/photos/noise.png");
+  background-size: 256px;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* The public site is dark; the admin area stays on the cream ground. */
+.site {
+  background: var(--color-night);
+  color: #fff;
+  min-height: 100dvh;
+}
+.site h1,
+.site h2,
+.site h3 {
+  font-family: var(--font-sans);
+  color: inherit;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.site :focus-visible {
+  outline-color: var(--color-ember);
 }
 
 .no-scrollbar {

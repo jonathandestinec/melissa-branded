@@ -1,9 +1,10 @@
 import { AdvisorChat } from "@/features/advisor/advisor-chat";
 import { ClosingCta } from "@/features/closing/closing-cta";
+import { CommunitySection } from "@/features/community/community-section";
 import { FaqSection } from "@/features/faq/faq-section";
 import { Hero } from "@/features/hero/hero";
+import { IntroLoader } from "@/features/intro/intro-loader";
 import { PackagesSection } from "@/features/packages/packages-section";
-import { ProcessSection } from "@/features/process/process-section";
 import { WorkSection } from "@/features/work/work-section";
 import { getPackages } from "@/lib/packages";
 
@@ -18,10 +19,11 @@ export default async function HomePage() {
   const packages = await getPackages();
   return (
     <>
+      <IntroLoader />
       <Hero packages={packages} />
-      <PackagesSection packages={packages} />
       <WorkSection />
-      <ProcessSection />
+      <CommunitySection />
+      <PackagesSection packages={packages} />
       <FaqSection />
       <ClosingCta />
       <AdvisorChat packages={packages} />
