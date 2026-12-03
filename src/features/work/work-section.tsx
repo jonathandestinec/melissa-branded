@@ -37,6 +37,16 @@ export function WorkSection() {
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end start"] });
   const titleY = useTransform(scrollYProgress, [0, 1], [60, -60]);
   const smokeScale = useTransform(scrollYProgress, [0, 1], [1.25, 1.1]);
+  // The heading drifts with scroll on wider screens only; on phones it stays put so
+  // the space above and below it is even.
+  const [drift, setDrift] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const update = () => setDrift(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
   const closeFlip = useCallback(() => setOpen(null), []);
   const closeStudy = useCallback(() => setStudy(null), []);
 
@@ -45,7 +55,7 @@ export function WorkSection() {
       ref={sectionRef}
       id="work"
       aria-labelledby="work-title"
-      className="relative isolate mt-6 scroll-mt-16 overflow-clip bg-[#4a2a1a] pb-10 sm:mt-10 md:pb-24"
+      className="relative isolate mt-6 scroll-mt-16 overflow-clip bg-[#4a2a1a] sm:mt-10 md:pb-24"
     >
       {/* Smoke: one of Melissa's framed prints, blurred ahead of time into a warm haze. */}
       <motion.div
@@ -63,10 +73,10 @@ export function WorkSection() {
       />
       <div aria-hidden="true" className="grain absolute inset-0 -z-10 opacity-35" />
 
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-10 lg:px-[86px]">
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-[86px]">
         <motion.div
-          style={{ y: titleY }}
-          className="flex flex-col gap-5 pt-20 pb-12 sm:pt-24 md:pb-16 lg:flex-row lg:items-start lg:justify-between lg:gap-16 lg:pt-[104px]"
+          style={{ y: drift ? titleY : 0 }}
+          className="flex flex-col gap-4 py-14 sm:pt-24 sm:pb-16 lg:flex-row lg:items-start lg:justify-between lg:gap-16 lg:pt-[104px]"
         >
           <h2
             id="work-title"
