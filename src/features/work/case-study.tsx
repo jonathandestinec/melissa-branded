@@ -112,7 +112,7 @@ export function CaseStudy({
               transition={{ duration: 0.7, ease, delay: 0.1 }}
               className="flex flex-col gap-8 px-5 pb-10 sm:px-10 lg:flex-row lg:gap-[70px] lg:px-[74px] lg:pb-16"
             >
-              <div className="relative aspect-[4/3] w-full flex-none overflow-hidden rounded-[18px] sm:aspect-[16/10] lg:sticky lg:top-28 lg:aspect-[470/660] lg:w-[38%] lg:max-w-[470px] lg:self-start lg:rounded-[22px]">
+              <div className="relative aspect-[4/3] w-full flex-none overflow-hidden rounded-[18px] sm:aspect-auto sm:h-[min(440px,46vh)] lg:sticky lg:top-28 lg:aspect-[470/660] lg:h-auto lg:w-[38%] lg:max-w-[470px] lg:self-start lg:rounded-[22px]">
                 <Image
                   src={w.src}
                   alt={w.alt}
@@ -130,7 +130,7 @@ export function CaseStudy({
                 <p className="text-clay font-mono text-[11px] tracking-[0.14em] uppercase sm:text-[12px]">
                   {w.client}
                 </p>
-                <h3 className="font-works mt-3 text-[28px] leading-[1.05] font-bold! tracking-normal! uppercase sm:text-[40px] lg:text-[clamp(36px,3.5vw,50px)]">
+                <h3 className="font-works! mt-3 text-[28px] leading-[1.05] font-bold! tracking-normal! uppercase sm:text-[40px] lg:text-[clamp(36px,3.5vw,50px)]">
                   {w.title}
                 </h3>
                 <p className="mt-3 max-w-[600px] text-[17px] leading-[1.4] text-[#3b302a] italic sm:mt-4 sm:text-[22px]">

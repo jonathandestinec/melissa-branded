@@ -9,7 +9,7 @@ const LINES = [
   "Small budget.\nStill a real brand.",
 ];
 const SEEN_KEY = "intro-seen";
-const LINE_MS = 680;
+const LINE_MS = 1300;
 
 /** Three leaf-shaped lenses of the same portrait, each refracting it at its own angle. */
 const LENSES = [
@@ -95,7 +95,7 @@ export function IntroLoader() {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="fixed inset-0 z-[70] overflow-hidden bg-[#1a0f0a]"
           // Without JavaScript the intro still clears itself after three seconds.
-          style={{ animation: "intro-out 0.6s ease 3s forwards" }}
+          style={{ animation: "intro-out 0.6s ease 5s forwards" }}
         >
           <style>{"@keyframes intro-out{to{opacity:0;visibility:hidden}}"}</style>
           <div

@@ -37,6 +37,16 @@ export function WorkSection() {
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end start"] });
   const titleY = useTransform(scrollYProgress, [0, 1], [60, -60]);
   const smokeScale = useTransform(scrollYProgress, [0, 1], [1.25, 1.1]);
+  // The heading drifts with scroll on wider screens only; on phones it stays put so
+  // the space above and below it is even.
+  const [drift, setDrift] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const update = () => setDrift(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
   const closeFlip = useCallback(() => setOpen(null), []);
   const closeStudy = useCallback(() => setStudy(null), []);
 
@@ -45,13 +55,13 @@ export function WorkSection() {
       ref={sectionRef}
       id="work"
       aria-labelledby="work-title"
-      className="relative isolate mt-6 scroll-mt-16 overflow-hidden bg-[#4a2a1a] pb-10 sm:mt-10 md:pb-24"
+      className="relative isolate mt-6 scroll-mt-16 overflow-clip bg-[#4a2a1a] sm:mt-10 md:pb-24"
     >
-      {/* Smoke: one of Melissa's framed prints, blurred into a warm haze. */}
+      {/* Smoke: one of Melissa's framed prints, blurred ahead of time into a warm haze. */}
       <motion.div
         aria-hidden="true"
-        className="absolute -inset-[120px] -z-10 bg-cover bg-center blur-[70px] brightness-95 saturate-[.8]"
-        style={{ backgroundImage: "url(/work/framed-art.jpg)", scale: smokeScale }}
+        className="absolute inset-0 -z-10 bg-cover bg-center"
+        style={{ backgroundImage: "url(/photos/works-haze.jpg)", scale: smokeScale }}
       />
       <div
         aria-hidden="true"
@@ -63,20 +73,20 @@ export function WorkSection() {
       />
       <div aria-hidden="true" className="grain absolute inset-0 -z-10 opacity-35" />
 
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-10 lg:px-[86px]">
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-[86px]">
         <motion.div
-          style={{ y: titleY }}
-          className="flex flex-col gap-5 pt-20 pb-12 sm:pt-24 md:flex-row md:items-start md:justify-between md:pb-16 lg:pt-[104px]"
+          style={{ y: drift ? titleY : 0 }}
+          className="flex flex-col gap-4 py-14 sm:pt-24 sm:pb-16 lg:flex-row lg:items-start lg:justify-between lg:gap-16 lg:pt-[104px]"
         >
           <h2
             id="work-title"
-            className="font-works text-[34px] leading-[1.02] font-bold! tracking-[0.01em]! text-[#3a1a0c]! sm:text-[44px] lg:text-[50px]"
+            className="flex-none text-[36px] leading-[1.04] text-[#3a1a0c]! sm:text-[48px] lg:text-[56px]"
           >
             View our
             <br />
             latest works
           </h2>
-          <p className="max-w-[560px] text-[18px] leading-[1.3] text-[#2a140a] italic sm:text-[22px] lg:mt-6 lg:text-[25px]">
+          <p className="max-w-[560px] text-[18px] leading-[1.35] text-[#2a140a] italic sm:text-[22px] lg:mt-6 lg:text-[24px]">
             Real pieces for real businesses, from the card in your hand to the bag your customer
             carries home.
           </p>
@@ -86,10 +96,9 @@ export function WorkSection() {
       {/* Tablet and desktop: the fan. */}
       <div className="mx-auto hidden max-w-[1440px] px-6 md:block lg:px-[59px]">
         <div className="relative rounded-[4px] bg-[#141110] px-[3%] pt-[7%] pb-[5%] shadow-[0_0_0_14px_rgb(190_150_120/.42)]">
-          <div className="flex items-start gap-[3%]">
-            <p className="mt-[2.2%] w-[19%] flex-none text-[clamp(13px,1.2vw,16px)] leading-[1.35] text-white/88 italic">
-              Real pieces Melissa designed and printed: fans, boxes, towels, banners, frames and
-              more.
+          <div className="flex items-start justify-center gap-[3%] lg:justify-start">
+            <p className="mt-[2.2%] hidden w-[19%] flex-none text-[clamp(13px,1.2vw,16px)] leading-[1.35] text-white/88 italic lg:block">
+              Fans, boxes, towels, banners, frames and more. Tap a card to see it up close.
             </p>
             <p
               aria-hidden="true"
@@ -236,30 +245,73 @@ const PALETTES = [
   { dark: "#2b46c8", light: "#f6c8de", cap: "#2b46c8" },
 ];
 
+const PAIRS = Math.ceil(works.length / 2);
+
+/** A small round arrow button that sits quietly beside the counter. */
+function StampArrow({ dir, onClick }: { dir: -1 | 1; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={dir < 0 ? "Previous works" : "Next works"}
+      className="flex size-8 items-center justify-center rounded-full border border-white/16 text-white/60 transition-colors hover:border-white/40 hover:text-white active:bg-white/10"
+    >
+      <svg
+        width="12"
+        height="12"
+        viewBox="0 0 12 12"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d={dir < 0 ? "M7.5 2.5L4 6l3.5 3.5" : "M4.5 2.5L8 6l-3.5 3.5"} />
+      </svg>
+    </button>
+  );
+}
+
+/**
+ * Phones: two stamps at a time. When the section first comes into view they swap
+ * through every pair once on their own and land back on the first; after that,
+ * the small arrows by the counter move between pairs.
+ */
 function Stamps({ onOpen }: { onOpen: (i: number) => void }) {
-  const [a, setA] = useState(0);
-  const [b, setB] = useState(1);
+  const [pair, setPair] = useState(0);
+  const [lower, setLower] = useState(0);
   const [real, setReal] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const inView = useInView(box, { once: true, amount: 0.4 });
 
+  // The top stamp changes first and the lower one a beat later, like a hard cut.
   useEffect(() => {
-    if (paused) return;
-    let t2: ReturnType<typeof setTimeout>;
-    const t = setInterval(() => {
-      setA((n) => (n + 2) % works.length);
-      t2 = setTimeout(() => setB((n) => (n + 2) % works.length), 200);
-    }, 1100);
-    return () => {
-      clearInterval(t);
-      clearTimeout(t2);
-    };
-  }, [paused]);
+    const t = setTimeout(() => setLower(pair), 200);
+    return () => clearTimeout(t);
+  }, [pair]);
 
-  const open = (i: number) => {
-    setPaused(true);
-    onOpen(i);
-    setTimeout(() => setPaused(false), 400);
+  // One run through every pair on first view, ending where it started.
+  useEffect(() => {
+    if (!inView || touched) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let step = 0;
+    const t = setInterval(() => {
+      step += 1;
+      setPair(step % PAIRS);
+      if (step >= PAIRS) clearInterval(t);
+    }, 1100);
+    return () => clearInterval(t);
+  }, [inView, touched]);
+
+  const go = (d: number) => {
+    setTouched(true);
+    setPair((p) => (p + d + PAIRS) % PAIRS);
   };
+
+  const a = (pair * 2) % works.length;
+  const b = (lower * 2 + 1) % works.length;
 
   return (
     <div className="bg-black px-6 pt-14 pb-12 md:hidden">
@@ -270,13 +322,22 @@ function Stamps({ onOpen }: { onOpen: (i: number) => void }) {
           WORKs
         </p>
         <p className="w-[150px] text-right text-[13px] leading-[1.35] text-white/70 italic">
-          Real pieces for real businesses.
+          Fans, boxes, towels, banners, frames and more.
         </p>
       </div>
 
-      <div className="mx-auto mt-12 flex max-w-[340px] flex-col gap-1.5">
+      <div ref={box} className="mx-auto mt-12 flex max-w-[340px] flex-col gap-1.5">
         {[a, b].map((i, k) => (
-          <Stamp key={k} index={i} palette={PALETTES[i % 2]} real={real} onOpen={() => open(i)} />
+          <Stamp
+            key={k}
+            index={i}
+            palette={PALETTES[i % 2]}
+            real={real}
+            onOpen={() => {
+              setTouched(true);
+              onOpen(i);
+            }}
+          />
         ))}
         <div className="flex justify-end pt-2">
           <button
@@ -302,9 +363,17 @@ function Stamps({ onOpen }: { onOpen: (i: number) => void }) {
 
       <p className="mt-8 text-[11px] text-white/40">Tap a stamp to read its story</p>
       <div className="mt-3 flex items-center justify-between">
-        <p className="text-[13px] text-white/60">
-          0{(a % works.length) + 1} / 0{works.length}
-        </p>
+        <div className="flex items-center gap-2.5">
+          <StampArrow dir={-1} onClick={() => go(-1)} />
+          <p
+            aria-live="polite"
+            className="min-w-[64px] text-center text-[13px] text-white/60 tabular-nums"
+          >
+            0{a + 1}–0{a + 2}
+            <span className="text-white/35"> / 0{works.length}</span>
+          </p>
+          <StampArrow dir={1} onClick={() => go(1)} />
+        </div>
         <Link
           href="/enquire"
           className="flex h-12 items-center gap-2.5 rounded-full bg-white pr-2 pl-5 text-[15px] font-semibold text-[#111]"

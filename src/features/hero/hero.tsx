@@ -51,7 +51,7 @@ export function Hero({ packages }: { packages: Package[] }) {
 
   return (
     <section id="top" className="px-3 pt-[72px] sm:px-6 sm:pt-[88px] lg:px-10">
-      <div className="relative mx-auto grid max-w-[1360px] overflow-hidden rounded-[28px] bg-black shadow-[0_0_0_1px_rgb(255_255_255/.07)] sm:rounded-[36px] lg:min-h-[620px] lg:grid-cols-2 xl:min-h-[680px] xl:grid-cols-[minmax(0,590fr)_minmax(0,770fr)]">
+      <div className="relative mx-auto grid max-w-[1360px] overflow-clip rounded-[28px] bg-black shadow-[0_0_0_1px_rgb(255_255_255/.07)] sm:rounded-[36px] lg:min-h-[620px] lg:grid-cols-2 xl:min-h-[680px] xl:grid-cols-[minmax(0,590fr)_minmax(0,770fr)]">
         <div className="relative z-10 flex flex-col px-6 pt-10 pb-8 sm:px-12 sm:pt-14 lg:pt-16 lg:pr-6 lg:pb-14 lg:pl-12 xl:pt-[70px] xl:pb-[70px] xl:pl-[73px]">
           <motion.h1
             initial={{ opacity: 0, y: 30 }}

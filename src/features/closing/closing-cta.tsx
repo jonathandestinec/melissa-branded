@@ -10,7 +10,7 @@ export function ClosingCta() {
   return (
     <section
       aria-labelledby="farewell-title"
-      className="relative isolate flex min-h-[640px] flex-col overflow-hidden sm:min-h-[760px] lg:min-h-[900px]"
+      className="relative isolate flex min-h-[640px] flex-col overflow-clip sm:min-h-[760px] lg:min-h-[900px]"
     >
       <Image
         src="/photos/huddle.jpg"

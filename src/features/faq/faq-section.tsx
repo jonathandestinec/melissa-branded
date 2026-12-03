@@ -8,7 +8,7 @@ export function FaqSection() {
       <div className="mx-auto flex max-w-[1312px] flex-col gap-10 lg:flex-row lg:gap-16">
         <Reveal className="flex-1">
           <p className="font-mono text-[12px] tracking-[0.14em] text-white/50 uppercase">FAQ</p>
-          <h2 className="mt-4 text-[36px] leading-[1.04] sm:text-[52px]">
+          <h2 className="mt-4 text-[36px] leading-[1.04] sm:text-[48px] lg:text-[56px]">
             Questions
             <br />
             people ask
