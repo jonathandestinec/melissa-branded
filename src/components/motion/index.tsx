@@ -184,9 +184,11 @@ export function CountUp({ value, className }: { value: number; className?: strin
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
   const reduce = useReducedMotion();
-  // Always start at 0 so the server and browser render the same text (no hydration
-  // mismatch for reduced-motion users); the effect below jumps or counts to the value.
-  const mv = useMotionValue(0);
+  // Render the real amount on the server and in the browser, so search engines,
+  // screenshots and reduced-motion visitors never see ₦0 and nothing mismatches.
+  // The count-up from 0 only plays once the number scrolls into view.
+  const mv = useMotionValue(value);
+  const counted = useRef(false);
   const text = useTransform(mv, (v) => naira.format(Math.round(v)));
 
   useEffect(() => {
@@ -195,7 +197,9 @@ export function CountUp({ value, className }: { value: number; className?: strin
       mv.set(value);
       return;
     }
-    const controls = animate(mv, value, { duration: 1.1, ease });
+    const from = counted.current ? mv.get() : 0;
+    counted.current = true;
+    const controls = animate(mv, value, { from, duration: 1.1, ease });
     return () => controls.stop();
   }, [inView, value, mv, reduce]);
 
