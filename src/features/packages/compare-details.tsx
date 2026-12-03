@@ -1,7 +1,25 @@
 import { formatNaira } from "@/lib/format";
-import type { Package } from "@/lib/types";
+import type { Package, PackageSlug } from "@/lib/types";
 
-/** Every deliverable side by side, folded away under the packages book until asked for. */
+/** Same colours as the tabs on the packages book. */
+const TAB: Record<PackageSlug, string> = {
+  starter: "#d9f45c",
+  growth: "#b9a6f5",
+  premium: "#f6a6d6",
+};
+
+function Star({ color, className }: { color: string; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path
+        d="M12 0l2.2 6.7L21 3.5l-3.2 6.8L24 12l-6.2 1.7L21 20.5l-6.8-3.2L12 24l-2.2-6.7L3 20.5l3.2-6.8L0 12l6.2-1.7L3 3.5l6.8 3.2z"
+        fill={color}
+      />
+    </svg>
+  );
+}
+
+/** Every deliverable side by side: which package each one comes in. */
 export function CompareDetails({ packages }: { packages: Package[] }) {
   // Each tier includes everything below it, so an item from tier N is in every tier >= N.
   const rows = packages.flatMap((pkg) =>
@@ -9,32 +27,29 @@ export function CompareDetails({ packages }: { packages: Package[] }) {
   );
 
   return (
-    <details className="group bg-cream mx-auto mt-10 w-full max-w-[720px] rounded-[22px] px-4 py-5 text-[#3a3a32] shadow-[0_20px_50px_rgb(0_0_0/.3)] sm:px-8">
-      <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-4 px-2 text-[15px] font-semibold sm:px-0 [&::-webkit-details-marker]:hidden">
-        Compare every item side by side
-        <span
-          aria-hidden="true"
-          className="flex size-[30px] flex-none items-center justify-center rounded-full bg-[#e4e2dc] transition-transform duration-300 group-open:rotate-45"
-        >
-          +
-        </span>
-      </summary>
-      <div className="mt-4 overflow-x-auto sm:-mx-2">
-        <table className="w-full border-collapse text-[13px] sm:text-[15px]">
+    <div className="mx-auto mt-12 w-full max-w-[880px] rounded-[22px] bg-[#0b0b0a] px-5 pt-10 pb-10 text-white shadow-[0_30px_70px_rgb(0_0_0/.45)] sm:px-12 sm:pt-14 sm:pb-12">
+      <div>
+        <Star color="#7ee0b0" className="ml-[120px] size-11 sm:ml-[190px] sm:size-14" />
+        <h3 className="-mt-1 text-[30px] leading-[1.05] font-bold! tracking-[-0.03em]! text-white sm:text-[44px]">
+          Compare every
+          <br />
+          package:
+        </h3>
+      </div>
+
+      <div className="mt-9 overflow-x-auto sm:mt-12">
+        <table className="w-full border-collapse text-[13px] sm:text-[17px]">
           <thead>
             <tr>
-              <th className="py-3 pl-2 text-left font-mono text-[12px] font-normal tracking-[0.12em] text-[#8a877c] uppercase">
-                What you get
-              </th>
+              <th className="sr-only">What you get</th>
               {packages.map((p) => (
-                <th
-                  key={p.slug}
-                  className="w-[19%] px-1 py-3 text-center text-[12px] font-semibold sm:w-[20%] sm:text-[15px]"
-                >
-                  {p.name}
-                  <span className="mt-1 block text-[10px] font-normal text-[#8a877c] sm:text-[12px]">
-                    <span className="hidden sm:inline">from </span>
-                    {formatNaira(p.startingPrice)}
+                <th key={p.slug} className="w-[19%] px-1 pb-5 align-bottom sm:w-[17%]">
+                  <span className="flex flex-col items-center gap-1.5">
+                    <Star color={TAB[p.slug] ?? "#d9f45c"} className="size-4 sm:size-5" />
+                    <span className="text-[12px] font-semibold sm:text-[15px]">{p.name}</span>
+                    <span className="font-mono text-[10px] font-normal text-white/55 sm:text-[12px]">
+                      {formatNaira(p.startingPrice)}
+                    </span>
                   </span>
                 </th>
               ))}
@@ -42,19 +57,31 @@ export function CompareDetails({ packages }: { packages: Package[] }) {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.item} className="border-t border-[#3a3a32]/12">
-                <td className="py-3 pr-2 pl-2">{row.item}</td>
+              <tr key={row.item} className="border-t border-white/10">
+                <td className="py-3 pr-2 sm:py-4">
+                  <span className="flex items-start gap-3 sm:gap-6">
+                    <span
+                      aria-hidden="true"
+                      className="text-[16px] leading-[1.15] sm:text-[22px] sm:leading-[1.1]"
+                    >
+                      →
+                    </span>
+                    {row.item}
+                  </span>
+                </td>
                 {packages.map((p) => (
                   <td key={p.slug} className="text-center">
                     {p.sortOrder >= row.from ? (
-                      <span className="text-[#ef6c1a]" aria-label="included">
-                        ●
-                      </span>
+                      <Star
+                        color={TAB[p.slug] ?? "#d9f45c"}
+                        className="inline-block size-3 sm:size-3.5"
+                      />
                     ) : (
-                      <span className="text-[#3a3a32]/30" aria-label="not included">
-                        –
-                      </span>
+                      <span className="text-white/25">–</span>
                     )}
+                    <span className="sr-only">
+                      {p.sortOrder >= row.from ? "included" : "not included"}
+                    </span>
                   </td>
                 ))}
               </tr>
@@ -62,6 +89,11 @@ export function CompareDetails({ packages }: { packages: Package[] }) {
           </tbody>
         </table>
       </div>
-    </details>
+
+      <p className="mt-10 max-w-[560px] text-[15px] leading-[1.45] underline decoration-1 underline-offset-[5px] sm:mt-14 sm:text-[20px]">
+        Each package includes everything in the one before it. Prices are where each package starts;
+        Melissa confirms your final quote after you enquire.
+      </p>
+    </div>
   );
 }
