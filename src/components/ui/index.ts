@@ -1,5 +1,5 @@
 export { Container } from "./container";
-export { Section, Eyebrow } from "./section";
+export { Section, Eyebrow, Label } from "./section";
 export { Button, ButtonLink, buttonClass } from "./button";
 export { Card } from "./card";
 export { Badge, BudgetBadge, StatusBadge } from "./badge";

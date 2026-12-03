@@ -13,6 +13,7 @@ export function PackagesSection({ packages }: { packages: Package[] }) {
   return (
     <Section
       id="packages"
+      label="Packages"
       title="Pick your package"
       intro="Start with the essentials, or go all in. Each one builds on the last."
     >

@@ -1,5 +1,5 @@
 import { SplitHeading, Stagger, StaggerItem } from "@/components/motion";
-import { Container } from "@/components/ui";
+import { Container, Label } from "@/components/ui";
 import { faqs } from "./faqs";
 
 // Owner: Destine (workstream B). Answers are drafts in faqs.ts: check them with Melissa.
@@ -7,10 +7,13 @@ export function FaqSection() {
   return (
     <section id="faq" className="scroll-mt-20 pt-24 sm:pt-[140px]">
       <Container className="flex flex-col gap-10 lg:flex-row lg:gap-16">
-        <SplitHeading
-          text="Questions people ask"
-          className="flex-1 text-[34px] leading-[1.1] sm:text-5xl"
-        />
+        <div className="flex-1">
+          <Label className="mb-4">Questions</Label>
+          <SplitHeading
+            text="Questions people ask"
+            className="text-[34px] leading-[1.1] sm:text-5xl"
+          />
+        </div>
         <Stagger className="flex min-w-0 flex-col gap-2.5 lg:w-[720px] lg:flex-none">
           {faqs.map((f, i) => (
             <StaggerItem key={f.q}>

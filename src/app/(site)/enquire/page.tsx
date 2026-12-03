@@ -29,7 +29,7 @@ export default async function EnquirePage({
   const initial = packages.find((p) => p.slug === chosen)?.slug ?? packages[0]?.slug;
 
   return (
-    <Container className="pt-10 pb-24 sm:pt-16">
+    <Container className="pt-28 pb-24 sm:pt-32">
       <Link href="/#packages" className="text-body hover:text-blue text-[15px]">
         ← Back to packages
       </Link>
