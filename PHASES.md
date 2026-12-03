@@ -4,8 +4,8 @@ We build in phases. **Finish a phase before starting the next one.** Each phase 
 
 ## Where we are
 
-**Current phase:** 2. Core site (design system done, PR open). Who does what: [TASKS.md](TASKS.md)
-**Last updated:** Mon 30 Nov 2026, by Destine
+**Current phase:** 5. Test and hand in. Live: https://melissa-branded.vercel.app. Demo script: [DEMO.md](DEMO.md)
+**Last updated:** Wed 2 Dec 2026, by Mr_Morningstar
 
 ---
 
@@ -26,11 +26,11 @@ We build in phases. **Finish a phase before starting the next one.** Each phase 
 
 **Goal:** the look everyone builds with. Owner: design teammate, with Destine. Issue #7.
 
-- [ ] Colours re-sampled from the clean logo (`src/app/globals.css`)
-- [ ] Font pairing chosen (`src/app/layout.tsx`)
+- [x] Colours re-sampled from the clean logo (`src/app/globals.css`)
+- [x] Font pairing chosen (`src/app/layout.tsx`)
 - [x] Logo in the header and share image (`public/brand/`)
-- [ ] Hero section designed
-- [ ] Package card designed (reused by A)
+- [x] Hero section designed
+- [x] Package card designed (reused by A)
 - [x] Photo style chosen (real, credited photos)
 
 **Done when:** merged to `main`, and teammates can see the final look at localhost.
@@ -41,11 +41,11 @@ We build in phases. **Finish a phase before starting the next one.** Each phase 
 
 **Goal:** a client can see packages and send an enquiry that reaches Melissa.
 
-- [ ] Destine: Packages section and comparison table (#1)
-- [ ] Destine: FAQ, contact details, footer (#2)
+- [x] Destine: Packages section and comparison table (#1)
+- [x] FAQ, contact details, footer (#2, #18); FAQ answers still to confirm with Melissa
 - [x] Enquiry form with budget check, saved to the database (#3)
 - [x] Automation teammate: Telegram alert to Melissa (#4)
-- [ ] Destine: Neon database live, schema and seed run, `DATABASE_URL` shared
+- [x] Neon database live, schema and seed run, `DATABASE_URL` in Vercel
 
 **Done when:** proposal test cases 4, 5 and 8 pass on localhost with the real database.
 
@@ -53,10 +53,10 @@ We build in phases. **Finish a phase before starting the next one.** Each phase 
 
 **Goal:** the advisor and dashboard work, on a live link.
 
-- [ ] Destine: AI package advisor with Gemini and fallback (#5)
-- [ ] Destine: Admin dashboard: prices and enquiries (#6)
-- [ ] Destine: deployed on Vercel, env vars set, `NEXT_PUBLIC_SITE_URL` set
-- [ ] Share preview checked on the live link (image served as `image/png`)
+- [x] AI package advisor, now a chat bubble on OpenRouter with the rule-based fallback (#5, #19, #20, #23)
+- [x] Admin dashboard: prices and enquiries, works on a phone (#6, #22)
+- [x] Deployed on Vercel, env vars set, `NEXT_PUBLIC_SITE_URL` set
+- [x] Share preview checked on the live link (image served as `image/png`)
 
 **Done when:** proposal test cases 1, 2, 3, 6 and 7 pass on the live link.
 
@@ -94,6 +94,12 @@ In progress: what's half-done, and on which branch
 Next: the very next step
 Blockers: anything you're waiting on
 ```
+
+### Wed 2 Dec, 22:45 · Mr_Morningstar · Phase 5
+Done: proposal tests run on the live link at phone size: 2, 4, 5, 6, 7 and 8 pass. Test 4 follows the owner's floor (the form won't send below the starting price) rather than the proposal's "still sends". Readiness levels (🔴 🟢 🟡) on the form, chat, Telegram and dashboard (#21). Production test enquiries deleted; starting prices back to 50,000 / 150,000 / 350,000. Demo script in DEMO.md.
+In progress: #24 makes tests 1 and 3 pass (the advisor's rules checked in code). #25 is the redesign; merge after hand-in if you'd rather mark the current look.
+Next: merge #24, retake tests 1 and 3, rehearse DEMO.md on a phone, hand in.
+Blockers: #24 and #25 need an approving review from Destine (main is protected). Package details, prices and FAQ answers are still the drafts.
 
 ### Wed 2 Dec, 16:30 · Mr_Morningstar · Phase 4
 Done: real content on `feature/real-content`: Melissa's logo in the header, browser tab and share image; WhatsApp 0704 471 8284, call 0815 389 3502 and TikTok @melissabranded_printing in the footer and closing card; photos of her work in the package row, closing card and glass panels; new "Recent work" section with 7 photos and the Berudah design-to-install video. Stock photos removed.
