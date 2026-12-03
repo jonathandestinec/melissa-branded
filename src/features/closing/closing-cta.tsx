@@ -1,11 +1,11 @@
 import Image from "next/image";
 import { Reveal, SplitHeading } from "@/components/motion";
 import { ButtonLink, Container, Grain, Label } from "@/components/ui";
-import { site } from "@/lib/site";
+import { chatChannel } from "@/lib/site";
 
-/** Navy closing block: one headline, one line, one button, and a photo with a WhatsApp pill. */
+/** Closing block: one headline, one line, one button, and a photo with a chat pill (Telegram, or WhatsApp). */
 export function ClosingCta() {
-  const whatsapp: string = site.contact.whatsapp;
+  const chat = chatChannel();
   return (
     <section className="pt-24 sm:pt-[140px]">
       <Container>
@@ -37,7 +37,8 @@ export function ClosingCta() {
             />
             <Grain />
             <a
-              href={whatsapp ? `https://wa.me/${whatsapp.replace(/\D/g, "")}` : "/enquire"}
+              href={chat ? chat.href : "/enquire"}
+              {...(chat ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               className="text-navy rounded-pill hover:bg-mist absolute bottom-4 left-4 flex min-h-11 items-center gap-2 bg-white px-4 text-sm font-medium transition-colors duration-300"
             >
               <svg
@@ -53,7 +54,7 @@ export function ClosingCta() {
               >
                 <path d="M2.5 13.5l1-3a5.5 5.5 0 1 1 2 2z" />
               </svg>
-              {whatsapp ? "Or chat on WhatsApp" : "Or send a message"}
+              {chat ? `Or chat on ${chat.name}` : "Or send a message"}
             </a>
           </div>
         </Reveal>

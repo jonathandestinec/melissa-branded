@@ -15,6 +15,7 @@ import {
 } from "@/components/ui";
 import { bestPackageFor, budgetFlag } from "@/lib/budget";
 import { formatNaira } from "@/lib/format";
+import { chatChannel } from "@/lib/site";
 import type { Package, PackageSlug, Readiness } from "@/lib/types";
 import { readinessOptions } from "./readiness";
 
@@ -326,7 +327,7 @@ export function EnquiryForm({
             {state === "error" && (
               <p className="text-warn text-sm" role="alert">
                 {sendFailed
-                  ? "We couldn't send that. Please try again, or message the studio on WhatsApp."
+                  ? `We couldn't send that. Please try again, or message the studio on ${chatChannel()?.name ?? "WhatsApp"}.`
                   : "Please check the fields marked above."}
               </p>
             )}

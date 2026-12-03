@@ -10,11 +10,12 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  */
 export function HeaderShell({
   logo,
-  whatsapp,
+  chat,
   links,
 }: {
   logo: ReactNode;
-  whatsapp: string;
+  /** Telegram or WhatsApp, from chatChannel(); null opens the enquiry form. */
+  chat: { href: string; label: string } | null;
   links: readonly { href: string; label: string }[];
 }) {
   const [open, setOpen] = useState(false);
@@ -45,10 +46,10 @@ export function HeaderShell({
       <div ref={ref} className="relative w-full max-w-[440px]">
         <div className="bg-navy flex h-14 items-center justify-between rounded-[18px] px-1.5 text-white shadow-[0_10px_30px_rgb(0_0_0/0.18)]">
           <a
-            href={whatsapp ? `https://wa.me/${whatsapp.replace(/\D/g, "")}` : "/enquire"}
-            target={whatsapp ? "_blank" : undefined}
+            href={chat ? chat.href : "/enquire"}
+            target={chat ? "_blank" : undefined}
             rel="noopener noreferrer"
-            aria-label="Chat with Melissa on WhatsApp"
+            aria-label={chat ? chat.label : "Send Melissa an enquiry"}
             className={icon}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
