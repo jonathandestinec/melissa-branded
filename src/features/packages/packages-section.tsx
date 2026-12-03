@@ -35,7 +35,7 @@ export function PackagesSection({ packages }: { packages: Package[] }) {
     <section
       id="packages"
       aria-labelledby="packages-title"
-      className="relative isolate scroll-mt-16 overflow-hidden px-4 pt-16 pb-14 sm:px-10 sm:pt-20 lg:min-h-[1000px] lg:pt-[120px]"
+      className="relative isolate scroll-mt-16 overflow-clip px-4 pt-16 pb-14 sm:px-10 sm:pt-20 lg:min-h-[1000px] lg:pt-[120px]"
     >
       <Image
         src="/photos/cafe.jpg"

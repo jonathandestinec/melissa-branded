@@ -45,13 +45,13 @@ export function WorkSection() {
       ref={sectionRef}
       id="work"
       aria-labelledby="work-title"
-      className="relative isolate mt-6 scroll-mt-16 overflow-hidden bg-[#4a2a1a] pb-10 sm:mt-10 md:pb-24"
+      className="relative isolate mt-6 scroll-mt-16 overflow-clip bg-[#4a2a1a] pb-10 sm:mt-10 md:pb-24"
     >
-      {/* Smoke: one of Melissa's framed prints, blurred into a warm haze. */}
+      {/* Smoke: one of Melissa's framed prints, blurred ahead of time into a warm haze. */}
       <motion.div
         aria-hidden="true"
-        className="absolute -inset-[120px] -z-10 bg-cover bg-center blur-[70px] brightness-95 saturate-[.8]"
-        style={{ backgroundImage: "url(/work/framed-art.jpg)", scale: smokeScale }}
+        className="absolute inset-0 -z-10 bg-cover bg-center"
+        style={{ backgroundImage: "url(/photos/works-haze.jpg)", scale: smokeScale }}
       />
       <div
         aria-hidden="true"
