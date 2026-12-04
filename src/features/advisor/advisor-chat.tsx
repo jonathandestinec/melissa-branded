@@ -463,11 +463,7 @@ export function AdvisorChat({ packages }: { packages: Package[] }) {
                     onChange={(e) => setDraft(e.target.value)}
                     maxLength={500}
                     autoComplete="off"
-                    placeholder={
-                      thinking
-                        ? "Thinking\u2026"
-                        : "Ask me anything\u2026"
-                    }
+                    placeholder={thinking ? "Thinking\u2026" : "Ask me anything\u2026"}
                     className="min-w-0 flex-1 bg-transparent text-base text-white outline-none placeholder:text-white/55"
                   />
                   <button
