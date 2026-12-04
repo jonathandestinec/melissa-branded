@@ -22,9 +22,9 @@ export const metadata: Metadata = {
 export default async function EnquirePage({
   searchParams,
 }: {
-  searchParams: Promise<{ package?: string; ready?: string }>;
+  searchParams: Promise<{ package?: string; ready?: string; from?: string }>;
 }) {
-  const { package: chosen, ready } = await searchParams;
+  const { package: chosen, ready, from } = await searchParams;
   const packages = await getPackages();
   const initial = packages.find((p) => p.slug === chosen)?.slug ?? packages[0]?.slug;
 
@@ -58,6 +58,7 @@ export default async function EnquirePage({
           packages={packages}
           initialPackage={initial as PackageSlug}
           initialReadiness={isReadiness(ready) ? ready : undefined}
+          fromAdvisor={from === "advisor"}
         />
         <p className="mt-8 max-w-[300px] text-center text-[17px] leading-[1.45] text-white/78 lg:sticky lg:top-[calc(100dvh-140px)] lg:mt-0 lg:justify-self-end lg:text-right">
           Take your time. No pressure, no hard sell.

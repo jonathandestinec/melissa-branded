@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ease } from "@/components/motion";
 import { bestPackageFor, budgetFlag } from "@/lib/budget";
 import { formatNaira } from "@/lib/format";
 import { chatChannel } from "@/lib/site";
 import type { Package, PackageSlug, Readiness } from "@/lib/types";
+import { clearPrefill, readPrefill, type PrefillField } from "@/features/advisor/prefill";
 import { readinessOptions } from "./readiness";
 
 const field =
@@ -19,21 +20,70 @@ export function EnquiryForm({
   packages,
   initialPackage,
   initialReadiness,
+  fromAdvisor = false,
 }: {
   packages: Package[];
   initialPackage: PackageSlug;
   /** Pre-selected when the client came from the chat. */
   initialReadiness?: Readiness;
+  /** True when the client came from the advisor chat: its answers are filled in. */
+  fromAdvisor?: boolean;
 }) {
   const [slug, setSlug] = useState<PackageSlug>(initialPackage);
   const [readiness, setReadiness] = useState<Readiness | null>(initialReadiness ?? null);
   const [budget, setBudget] = useState("");
+  const [name, setName] = useState("");
+  const [contact, setContact] = useState("");
+  const [business, setBusiness] = useState("");
+  const [message, setMessage] = useState("");
+  const [moreOpen, setMoreOpen] = useState(false);
+  // Fields the advisor filled in. A field leaves this set as soon as the client edits it.
+  const [auto, setAuto] = useState<Set<PrefillField>>(new Set());
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   // Set when the request itself failed (offline, server down), not a field problem.
   const [sendFailed, setSendFailed] = useState(false);
   // Blocks a second submit before React re-renders the disabled button.
   const sending = useRef(false);
+
+  // Fill in what the client already told the advisor (read once, after the page loads).
+  useEffect(() => {
+    if (!fromAdvisor) return;
+    const p = readPrefill();
+    const filled = new Set<PrefillField>(["packageSlug"]);
+    if (initialReadiness) filled.add("readiness");
+    if (p?.name) {
+      setName(p.name);
+      filled.add("name");
+    }
+    if (p?.contact) {
+      setContact(p.contact);
+      filled.add("contact");
+    }
+    if (p?.budget) {
+      setBudget(String(p.budget));
+      filled.add("budget");
+    }
+    if (p?.business) {
+      setBusiness(p.business);
+      filled.add("business");
+    }
+    if (p?.message) {
+      setMessage(p.message);
+      filled.add("message");
+    }
+    if (p?.business || p?.message) setMoreOpen(true);
+    setAuto(filled);
+  }, [fromAdvisor, initialReadiness]);
+
+  /** The client changed a field: it is theirs now, so the advisor mark goes. */
+  const edited = (k: PrefillField) =>
+    setAuto((prev) => {
+      if (!prev.has(k)) return prev;
+      const next = new Set(prev);
+      next.delete(k);
+      return next;
+    });
 
   const pkg = packages.find((p) => p.slug === slug)!;
   const amount = Number(budget);
@@ -69,6 +119,7 @@ export function EnquiryForm({
       });
       const data = await res.json().catch(() => ({}));
       if (data.ok) {
+        clearPrefill();
         setState("sent");
       } else if (data.errors && Object.keys(data.errors).length > 0) {
         setErrors(data.errors);
@@ -210,18 +261,55 @@ export function EnquiryForm({
                 Share your business, what you need and your budget. Melissa replies with ideas and
                 your exact quote.
               </p>
+              <AnimatePresence initial={false}>
+                {auto.size > 0 && (
+                  <motion.p
+                    key="advisor-note"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.4, ease }}
+                    className="overflow-hidden"
+                    role="status"
+                  >
+                    <span className="mt-3 flex items-start gap-2 rounded-xl bg-white/60 px-3 py-2.5 text-[13px] leading-snug text-[#4d5a50]">
+                      <AdvisorMark className="mt-px" />
+                      <span>
+                        We filled in the answers marked{" "}
+                        <span className="text-forest font-medium">From chat</span> using what you
+                        told the advisor. Check them before you send.
+                      </span>
+                    </span>
+                  </motion.p>
+                )}
+              </AnimatePresence>
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
               <label className="flex flex-col gap-1.5">
-                <span className={label}>Your name</span>
-                <input name="name" autoComplete="name" placeholder="Ada Okafor" className={field} />
+                <FieldLabel text="Your name" auto={auto.has("name")} />
+                <input
+                  name="name"
+                  autoComplete="name"
+                  placeholder="Ada Okafor"
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    edited("name");
+                  }}
+                  className={field}
+                />
                 {errors.name && <span className="text-warn text-sm">{errors.name}</span>}
               </label>
               <label className="flex flex-col gap-1.5">
-                <span className={label}>Phone or WhatsApp</span>
+                <FieldLabel text="Phone or WhatsApp" auto={auto.has("contact")} />
                 <input
                   name="contact"
+                  value={contact}
+                  onChange={(e) => {
+                    setContact(e.target.value);
+                    edited("contact");
+                  }}
                   autoComplete="tel"
                   inputMode="tel"
                   placeholder="0803 123 4567"
@@ -232,7 +320,9 @@ export function EnquiryForm({
             </div>
 
             <fieldset className="flex flex-col gap-1.5">
-              <legend className={label}>Package</legend>
+              <legend>
+                <FieldLabel text="Package" auto={auto.has("packageSlug")} />
+              </legend>
               <input type="hidden" name="packageSlug" value={slug} />
               <div className="flex flex-wrap gap-2 pt-2">
                 {packages.map((p) => (
@@ -240,7 +330,10 @@ export function EnquiryForm({
                     key={p.slug}
                     type="button"
                     aria-pressed={p.slug === slug}
-                    onClick={() => setSlug(p.slug)}
+                    onClick={() => {
+                      setSlug(p.slug);
+                      edited("packageSlug");
+                    }}
                     className={`h-9 rounded-full border-[1.5px] px-3.5 text-sm transition-colors ${
                       p.slug === slug
                         ? "border-forest bg-forest text-white"
@@ -254,13 +347,14 @@ export function EnquiryForm({
             </fieldset>
 
             <label className="flex flex-col gap-1.5">
-              <span className={label}>Your budget (₦)</span>
+              <FieldLabel text="Your budget (₦)" auto={auto.has("budget")} />
               <input
                 name="budget"
                 inputMode="numeric"
                 value={budget ? Number(budget).toLocaleString("en-NG") : ""}
                 onChange={(e) => {
                   setBudget(e.target.value.replace(/\D/g, ""));
+                  edited("budget");
                   if (errors.budget) setErrors((prev) => ({ ...prev, budget: "" }));
                 }}
                 aria-invalid={tooLow || undefined}
@@ -290,7 +384,10 @@ export function EnquiryForm({
                       <>
                         <button
                           type="button"
-                          onClick={() => setSlug(fits.slug)}
+                          onClick={() => {
+                            setSlug(fits.slug);
+                            edited("packageSlug");
+                          }}
                           className="font-semibold underline"
                         >
                           {fits.name}
@@ -306,7 +403,9 @@ export function EnquiryForm({
             </AnimatePresence>
 
             <fieldset>
-              <legend className={label}>Where are you at?</legend>
+              <legend>
+                <FieldLabel text="Where are you at?" auto={auto.has("readiness")} />
+              </legend>
               <div className="mt-2 flex flex-col gap-2">
                 {readinessOptions.map((o) => (
                   <label
@@ -324,6 +423,7 @@ export function EnquiryForm({
                       checked={readiness === o.value}
                       onChange={() => {
                         setReadiness(o.value);
+                        edited("readiness");
                         if (errors.readiness) setErrors((prev) => ({ ...prev, readiness: "" }));
                       }}
                       className="accent-forest mt-1 size-4 flex-none"
@@ -343,7 +443,11 @@ export function EnquiryForm({
             </fieldset>
 
             {/* Only what Melissa needs to reply is asked up front. */}
-            <details className="group border-fern border-t pt-3">
+            <details
+              open={moreOpen}
+              onToggle={(e) => setMoreOpen(e.currentTarget.open)}
+              className="group border-fern border-t pt-3"
+            >
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
                 More details (optional)
                 <span
@@ -355,9 +459,14 @@ export function EnquiryForm({
               </summary>
               <div className="mt-3 flex flex-col gap-5">
                 <label className="flex flex-col gap-1.5">
-                  <span className={label}>Business name</span>
+                  <FieldLabel text="Business name" auto={auto.has("business")} />
                   <input
                     name="business"
+                    value={business}
+                    onChange={(e) => {
+                      setBusiness(e.target.value);
+                      edited("business");
+                    }}
                     autoComplete="organization"
                     placeholder="Ada's Bakes"
                     className={field}
@@ -365,11 +474,16 @@ export function EnquiryForm({
                   {errors.business && <span className="text-warn text-sm">{errors.business}</span>}
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className={label}>What do you need?</span>
+                  <FieldLabel text="What do you need?" auto={auto.has("message")} />
                   <textarea
                     name="message"
                     placeholder="A logo and flyers for my bakery"
-                    className={`${field} h-[72px] resize-none`}
+                    value={message}
+                    onChange={(e) => {
+                      setMessage(e.target.value);
+                      edited("message");
+                    }}
+                    className={`${field} ${message.includes("\n") ? "h-[104px]" : "h-[72px]"} resize-none`}
                   />
                   {errors.message && <span className="text-warn text-sm">{errors.message}</span>}
                 </label>
@@ -399,5 +513,45 @@ export function EnquiryForm({
         )}
       </AnimatePresence>
     </motion.div>
+  );
+}
+
+/** A field label, with a quiet "From chat" tag while the advisor's answer is untouched. */
+function FieldLabel({ text, auto }: { text: string; auto: boolean }) {
+  return (
+    <span className={`${label} flex items-center gap-2`}>
+      {text}
+      <AnimatePresence initial={false}>
+        {auto && (
+          <motion.span
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            transition={{ duration: 0.25 }}
+            className="text-forest inline-flex items-center gap-1 rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-medium"
+            title="Filled in from your chat with the advisor. Edit it if it's not right."
+          >
+            <AdvisorMark />
+            From chat
+            <span className="sr-only"> (filled in by the advisor)</span>
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </span>
+  );
+}
+
+/** A small orange spark, the advisor's mark on fields it filled in. */
+function AdvisorMark({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      className={`flex-none ${className}`}
+    >
+      <path d="M8 1.5l1.6 4.9 4.9 1.6-4.9 1.6L8 14.5 6.4 9.6 1.5 8l4.9-1.6z" fill="#ff8a3d" />
+    </svg>
   );
 }
