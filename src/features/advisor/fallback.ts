@@ -1,25 +1,52 @@
 import { bestPackageFor } from "../../lib/budget";
-import type { AdvisorInput, AdvisorReply, Package } from "../../lib/types";
+import type { AdvisorFacts, AdvisorInput, AdvisorReply, Package } from "../../lib/types";
+import { parseNaira } from "./facts";
+import { belowCheapestMessage } from "./rules";
+
+const PHONE = /(\+?\d[\d\s-]{8,}\d)/;
+const EMAIL = /[\w.+-]+@[\w-]+\.[\w.]+/;
 
 /**
- * Rule-based advisor used when Gemini is missing, slow or down, so the demo never breaks.
- * Same never rule as the AI: no final prices, no discounts.
+ * Rule-based advisor used when the language model is missing, slow or down, so the
+ * chat never breaks. It picks up the business and budget from what the client typed.
+ * Same never rule as the model: no final prices, no discounts.
  */
 export function fallbackAdvice(input: AdvisorInput, packages: Package[]): AdvisorReply {
-  const best = bestPackageFor(input.budget, packages);
-  const cheapest = packages[0];
+  const said = input.messages.filter((m) => m.from === "user").map((m) => m.text);
+  const facts: AdvisorFacts = {};
+  for (const t of said) {
+    const amount = parseNaira(t.replace(PHONE, ""));
+    if (amount) facts.budget = amount;
+    const email = t.match(EMAIL)?.[0];
+    const phone = t.match(PHONE)?.[0];
+    if (email || phone) facts.contact = (email ?? phone)!.trim();
+  }
+  const first = said.find((t) => !parseNaira(t) && !EMAIL.test(t) && !PHONE.test(t));
+  if (first) facts.businessType = first.slice(0, 80);
 
-  if (!best) {
+  const base = { source: "fallback" as const, facts };
+  if (facts.budget === undefined) {
     return {
+      ...base,
       suggested: null,
-      source: "fallback",
-      message: `${cheapest.name} is the lowest we can go and still do the work properly, so it's worth saving towards it. Your brand will be worth the wait.`,
+      message: "Thanks. Roughly how much do you want to spend? Type it in naira, like 150,000.",
+      quickReplies: packages.map((p) => `${Math.round(p.startingPrice / 1000)}k`),
     };
   }
 
+  const best = bestPackageFor(facts.budget, packages);
+  if (!best) {
+    return {
+      ...base,
+      suggested: null,
+      message: belowCheapestMessage(facts.budget, packages[0]),
+      quickReplies: [],
+    };
+  }
   return {
+    ...base,
     suggested: best.slug,
-    source: "fallback",
-    message: `${best.name} is a good fit: ${best.summary.toLowerCase()} Choose it and Melissa will send your exact quote.`,
+    message: `${best.name} is a good fit: ${best.summary.toLowerCase()} Open your enquiry when you're ready, and Melissa will send your exact quote.`,
+    quickReplies: [],
   };
 }

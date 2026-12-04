@@ -5,7 +5,8 @@
 
 ## What it must do
 
-- Ask 3 questions: budget, business size, business type. Suggest a package and say why.
+- Hold a real conversation: answer whatever the client asks, learn their business, needs, timeline and budget in any order, then suggest a package and say why.
+- Everything it learns (name, contact, business, budget, needs, timeline, readiness) is passed to the enquiry form through sessionStorage (`prefill.ts`), never the URL. Those fields show a small "From chat" tag until the client edits them.
 - Read **live** prices on every question (already wired: the route calls `getPackages()`).
 - Budget below the cheapest package: say so kindly, explain what it can cover, suggest a smaller first step.
 - **Never rule:** never a final price, never a discount, never agree to a price below a starting price. Send people to the enquiry form.

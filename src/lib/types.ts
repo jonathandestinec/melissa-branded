@@ -45,14 +45,35 @@ export type Enquiry = EnquiryInput & {
   createdAt: string; // ISO date
 };
 
-export type AdvisorInput = {
-  budget: number;
-  businessSize?: "solo" | "small" | "growing" | "established";
-  businessType: string;
+export type BusinessSize = "solo" | "small" | "growing" | "established";
+
+/** One line of the advisor chat. */
+export type AdvisorTurn = { from: "user" | "bot"; text: string };
+
+/** The whole conversation so far, newest last. */
+export type AdvisorInput = { messages: AdvisorTurn[] };
+
+/**
+ * What the advisor has learned from the chat. Every field is optional: it only fills
+ * what the client actually said. Used to pre-fill the enquiry form.
+ */
+export type AdvisorFacts = {
+  name?: string;
+  contact?: string; // phone, WhatsApp or email
+  business?: string; // the business's name
+  businessType?: string; // what the business does
+  businessSize?: BusinessSize;
+  budget?: number; // naira
+  needs?: string; // what they want made
+  timeline?: string; // when they need it
+  readiness?: Readiness;
 };
 
 export type AdvisorReply = {
-  suggested: PackageSlug | null; // null when the budget is below every package
+  suggested: PackageSlug | null; // null until a package fits, or when the budget is below every package
   message: string;
   source: "ai" | "fallback";
+  facts: AdvisorFacts;
+  /** Up to 3 short answers the client can tap. */
+  quickReplies: string[];
 };

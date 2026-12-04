@@ -16,9 +16,15 @@ export const enquirySchema = z.object({
 });
 
 export const advisorSchema = z.object({
-  budget: z.coerce.number().int().min(0).max(100_000_000),
-  businessSize: z.enum(["solo", "small", "growing", "established"]).optional(),
-  businessType: z.string().trim().min(2).max(80),
+  messages: z
+    .array(
+      z.object({
+        from: z.enum(["user", "bot"]),
+        text: z.string().trim().min(1).max(600),
+      }),
+    )
+    .min(1)
+    .max(40),
 });
 
 export const enquiryStatusSchema = z.enum(["new", "contacted", "won", "lost"]);
